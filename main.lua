@@ -66,7 +66,7 @@
 -- through), and the GEN1/MODERN catch math (pure cosmetics).
 
 return function(mod)
-  local VERSION = "0.1.77"
+  local VERSION = "0.1.78"
   mod.exports.version = VERSION
 
   mod.options:define({
@@ -1623,12 +1623,102 @@ return function(mod)
     }
   end
 
+  -- ------------------------------------------------------------------
+  -- The shared BALLS row on the PC (0.1.78; the contract is
+  -- exchange/CONTRACTS.md "Shared BALLS row on the PC"):
+  -- one shared BALLS row on the PC that opens a small list
+  -- COLORS / SEALS, so Bill's PC is back to 6 rows with Pokeball Seals on.
+  --
+  -- The whole interface is one field on a ui.pc.items row: `ballTools`, a
+  -- list of { key = <mod id>, label = <short name>, open = fn(game) }.
+  --   * Alone, a mod inserts its own row as before (BALL COLORS) and carries
+  --     ballTools = { its entry }, so a second mod can find it.
+  --   * A mod that finds a row with ballTools adds its entry to that row and
+  --     turns it into the shared one: id "balls", label "BALLS", keepOpen, and
+  --     onSelect = its own opener.  Either mod may run first.
+  --   * The opener lists the entries sorted by label (COLORS, SEALS) and opens
+  --     the one picked; with a single entry it opens it directly.
+  -- Nothing here checks whether the other mod is installed.
+  local BALLS_ROW_ID = "balls"
+  local BALL_TOOL_KEY = "pokeball_colors"
+
+  -- Gen 2: ScriptMenu, Gold's generic VerticalMenu (src/ui/gen2/
+  -- ScriptMenu.lua at v0.4.8).  It does not pop itself, so onChoose does;
+  -- it answers 0 for B.  STATICMENU_CURSOR (0x80) puts the labels at
+  -- (left + 2, top + 2), two rows apart.  Gen 1: the generic Menu
+  -- (src/ui/Menu.lua), which pops itself before a row runs (no keepOpen), so
+  -- B from the editor lands back on the PC list either way.
+  local BALLS_LIST_LEFT, BALLS_LIST_TOP = 11, 4
+  local function openBallTools(game, row)
+    local tools = {}
+    for _, t in ipairs(row and row.ballTools or {}) do
+      if type(t) == "table" and type(t.label) == "string"
+         and type(t.open) == "function" then
+        tools[#tools + 1] = t
+      end
+    end
+    table.sort(tools, function(a, b) return a.label < b.label end)
+    if #tools == 0 or not (game and game.stack) then return end
+    if #tools == 1 then return tools[1].open(game) end
+    local labels = {}
+    for i, t in ipairs(tools) do labels[i] = t.label end
+    if isGen2(game) then
+      local okSM, ScriptMenu = pcall(require, "src.ui.gen2.ScriptMenu")
+      if not (okSM and type(ScriptMenu) == "table"
+              and type(ScriptMenu.new) == "function") then
+        Runtime.reportError("pokeball_colors", "BALLS list: ScriptMenu missing")
+        return tools[1].open(game)
+      end
+      local left, top = BALLS_LIST_LEFT, BALLS_LIST_TOP
+      game.stack:push(ScriptMenu.new(game, {
+        header = {
+          left = left, top = top, right = 19, bottom = top + 2 * #tools + 1,
+          items = labels, dataFlags = 0x80,
+        },
+        kind = "pc_balls",
+        onChoose = function(index)
+          game.stack:pop()
+          local t = tools[index]
+          if t then t.open(game) end
+        end,
+      }))
+    else
+      local okM, Menu = pcall(require, "src.ui.Menu")
+      if not (okM and type(Menu) == "table" and type(Menu.new) == "function") then
+        Runtime.reportError("pokeball_colors", "BALLS list: Menu missing")
+        return tools[1].open(game)
+      end
+      local items = {}
+      for i, t in ipairs(tools) do
+        items[i] = { label = labels[i], onSelect = function() t.open(game) end }
+      end
+      game.stack:push(Menu.new(game, items,
+        { tx = BALLS_LIST_LEFT, ty = BALLS_LIST_TOP }))
+    end
+  end
+
   mod.hooks:wrap("ui.pc.items", function(next_, game, rows)
     local out = next_(game, rows)
     if type(out) ~= "table" then return out end
     if not wantsEntry("pc") then return out end
+    local mine = {
+      key = BALL_TOOL_KEY, label = "COLORS",
+      open = function(liveGame) openColorEditor(liveGame or game) end,
+    }
     for _, row in ipairs(out) do
       if row.id == EDITOR_PC_ROW then return out end
+      if type(row.ballTools) == "table" then
+        for _, t in ipairs(row.ballTools) do
+          if type(t) == "table" and t.key == BALL_TOOL_KEY then return out end
+        end
+        -- Another ball tool got here first: join its row.
+        table.insert(row.ballTools, mine)
+        row.id, row.label, row.keepOpen = BALLS_ROW_ID, "BALLS", true
+        row.onSelect = function(_menu, liveGame)
+          openBallTools(liveGame or game, row)
+        end
+        return out
+      end
     end
     local at = #out + 1
     for i, row in ipairs(out) do
@@ -1642,8 +1732,15 @@ return function(mod)
     -- at v0.4.8), so B from the editor fell through to the overworld.  Kept
     -- open, the PC list is under the (opaque) editor and B lands back on it,
     -- as the vanilla rows' openSub does.  Gen 2's PC menus ignore the field.
+    -- Alone, the row opens through the shared opener too: one entry opens
+    -- the editor directly, and if a later mod joins without replacing
+    -- onSelect the list still appears.
     local row = editorRow(game)
     row.keepOpen = true
+    row.ballTools = { mine }
+    row.onSelect = function(_menu, liveGame)
+      openBallTools(liveGame or game, row)
+    end
     table.insert(out, at, row)
     return out
   end)
@@ -1696,7 +1793,13 @@ return function(mod)
         end
       end
     end
-    table.insert(out, at or math.max(1, #out), editorRow(game))
+    -- Gold/Silver/Crystal's START box is 10 tiles with labels from column 12,
+    -- so 7 letters fit and "BALL COLORS" was cut to "BALL COL".
+    -- the GSC START row is named COLORS
+    -- (the PC row keeps BALL COLORS).  Gen 1's menu widens itself instead.
+    local row = editorRow(game)
+    if isGen2(game) then row.label = "COLORS" end
+    table.insert(out, at or math.max(1, #out), row)
     return out
   end)
 
@@ -1711,7 +1814,8 @@ return function(mod)
     local vanillaItemPcChoose = Gen2ItemPc._pbcEditorOriginals.choose
     Gen2ItemPc.choose = function(menu, ...)
       local row = menu.entries and menu.entries[menu.index]
-      if row and row.id == EDITOR_PC_ROW and type(row.onSelect) == "function" then
+      if row and (row.id == EDITOR_PC_ROW or row.id == BALLS_ROW_ID)
+         and type(row.onSelect) == "function" then
         row.onSelect(menu, menu.game)
         return
       end
@@ -3731,6 +3835,186 @@ return function(mod)
     else
       Runtime.reportError("pokeball_colors",
         "Gold starters: preview palette seam missing")
+    end
+
+    -- ----------------------------------------------------------------
+    -- 0.1.78: three more places show a ball's own colours 
+    -- : the party balls at the start
+    -- of a battle, the caught ball on the summary's third page, and the
+    -- picture in the Pack's BALLS pocket.  Display only; nothing is saved.
+    -- ----------------------------------------------------------------
+
+    -- A party member's battle-object palette row: the Center's own order
+    -- (live override, then the catch-time pin, then a live lookup), so all
+    -- four places agree on what colour a given Pokemon's ball is.
+    local function rowForMon(mon)
+      local ballId = (mon and mon.caughtBall) or "POKE_BALL"
+      local pinnedName = mon and mon.caughtBallPalette
+      if pinnedName
+         and pinnedName:sub(1, #CUSTOM_GOLD_PREFIX) == CUSTOM_GOLD_PREFIX then
+        pinnedName = nil
+      end
+      return (savedEntry(ballId) and rowForName(nameFor(ballId, nil)))
+        or (mon and mon.caughtBallPaletteRow)
+        or rowForName(pinnedName or nameFor(ballId, nil))
+    end
+
+    -- The thrown ball's own 16x16 art in a colour entry, drawn true-colour
+    -- the way the editor's preview is (shader cleared; Gen 2 has no replay).
+    local function drawBallArt(entry, x, y, scale)
+      local art = entry and previewBallArt
+        and previewBallArt(game, entry, true, true)
+      if not art then return false end
+      local G = love.graphics
+      local prev = G.getShader()
+      G.setShader()
+      G.setColor(1, 1, 1, 1)
+      art:setFilter("nearest", "nearest")
+      G.draw(art, x, y, 0, scale or 1, scale or 1)
+      G.setShader(prev)
+      return true
+    end
+
+    -- The goldSeed mapping: battle-object rows hold accent, body, outline in
+    -- colours 2..4.
+    local function entryForRow(row)
+      if type(row) ~= "table" or not (row[2] and row[3] and row[4]) then
+        return nil
+      end
+      return { accent = row[2], body = row[3], third = row[4] }
+    end
+
+    local drawFailed = {}
+    local function drawFail(where, err)
+      if drawFailed[where] then return end
+      drawFailed[where] = true
+      Runtime.reportError("pokeball_colors",
+        where .. ": " .. tostring(err))
+    end
+
+    -- (1) Party balls.  BattleHud:drawBallRow (src/ui/gen2/BattleHud.lua:368
+    -- at v0.4.8) draws six tiles through self:drawTile with ONE palette,
+    -- PAL_BATTLE_OB_YELLOW.  The tile choice (normal / statused / fainted /
+    -- empty) is a local we cannot reach, so the row runs as vanilla with
+    -- drawTile swapped for the call: each "balls" tile gets its Pokemon's
+    -- row.  Only the player's row (step > 0, BattleState.lua:4820); the
+    -- foe's (step -1) stays yellow, and so do eggs and empty slots.
+    local okHud, BattleHud = pcall(require, "src.ui.gen2.BattleHud")
+    if okHud and type(BattleHud) == "table"
+       and type(BattleHud.drawBallRow) == "function" then
+      BattleHud._pbcOriginals = BattleHud._pbcOriginals
+        or { drawBallRow = BattleHud.drawBallRow }
+      local vanillaBallRow = BattleHud._pbcOriginals.drawBallRow
+      BattleHud.drawBallRow = function(self, party, tx, ty, step)
+        if not (mod.options:get("enabled") and type(party) == "table"
+                and (tonumber(step) or 0) > 0
+                and type(self.drawTile) == "function") then
+          return vanillaBallRow(self, party, tx, ty, step)
+        end
+        local own = rawget(self, "drawTile")
+        local drawTile = self.drawTile
+        local slot = 0
+        self.drawTile = function(hud, key, first, tile, x, y, colors, mirror)
+          if key == "balls" then
+            slot = slot + 1
+            local mon = party[slot]
+            if type(mon) == "table" and mon.isEgg ~= true then
+              local okRow, row = pcall(rowForMon, mon)
+              if okRow and row then colors = row end
+            end
+          end
+          return drawTile(hud, key, first, tile, x, y, colors, mirror)
+        end
+        local ok, res = pcall(vanillaBallRow, self, party, tx, ty, step)
+        rawset(self, "drawTile", own)
+        if not ok then error(res, 0) end
+        return res
+      end
+    else
+      Runtime.reportError("pokeball_colors",
+        "party balls: BattleHud seam missing")
+    end
+
+    -- (2) The summary's third (blue) page: the caught ball beside OT/.
+    -- drawBluePage is the page body (SummaryMenu.lua:1296-1297), never
+    -- reached for an egg (drawPanel takes drawEggPage first).  OT/ is at
+    -- tile (0,12) and the OT name on row 13 (bluePlacements, :612-616).
+    local SUMMARY_BALL_X, SUMMARY_BALL_Y = 4 * 8 - 2, 12 * 8 - 6
+    local okSum, Summary = pcall(require, "src.ui.gen2.SummaryMenu")
+    if okSum and type(Summary) == "table"
+       and type(Summary.drawBluePage) == "function" then
+      Summary._pbcOriginals = Summary._pbcOriginals
+        or { drawBluePage = Summary.drawBluePage }
+      local vanillaBlue = Summary._pbcOriginals.drawBluePage
+      Summary.drawBluePage = function(self, ...)
+        local res = vanillaBlue(self, ...)
+        local mon = self.mon
+        if mod.options:get("enabled") and type(mon) == "table"
+           and mon.isEgg ~= true then
+          local ok, err = pcall(function()
+            drawBallArt(entryForRow(rowForMon(mon)),
+              SUMMARY_BALL_X, SUMMARY_BALL_Y, 1)
+          end)
+          if not ok then drawFail("summary ball", err) end
+        end
+        return res
+      end
+    else
+      Runtime.reportError("pokeball_colors",
+        "summary ball: SummaryMenu seam missing")
+    end
+
+    -- (3) The Pack's BALLS pocket: the bag picture (5x3 tiles at (0,3),
+    -- PackGfx.lua:129-138) shows the highlighted ball instead, in the colours
+    -- the editor shows for it.  The picture's cells are first repainted with
+    -- the left column's own pattern tile in the column's palette (the bag's
+    -- cells carry the green bag palette, :14-17), then the ball goes on top
+    -- at 2x, which fills the picture's 24-pixel height.  CANCEL keeps the bag.
+    local okPack, PackMenu = pcall(require, "src.ui.gen2.PackMenu")
+    if okPack and type(PackMenu) == "table"
+       and type(PackMenu.drawPanel) == "function" then
+      PackMenu._pbcOriginals = PackMenu._pbcOriginals
+        or { drawPanel = PackMenu.drawPanel }
+      local vanillaPackPanel = PackMenu._pbcOriginals.drawPanel
+      PackMenu.drawPanel = function(self, ...)
+        local res = vanillaPackPanel(self, ...)
+        if not mod.options:get("enabled") then return res end
+        local ok, err = pcall(function()
+          local pocket = self.pocket and self:pocket()
+          if not (pocket and pocket.id == "BALL") then return end
+          if self.isCancel and self:isCancel() then return end
+          local entry = self.rows and self.rows[self.index]
+          local itemId = entry and entry.id
+          if not itemId then return end
+          local pg = self.gfx
+          local meta = pg and pg.gfx
+          local menuImage = pg and pg.image and pg:image("menu")
+          if not (meta and menuImage) then return end
+          local wide = meta.menuTilesWide or 16
+          local quad = pg:quad(menuImage, wide, meta.backgroundTile or 0x24)
+          local colors = pg:colorsAt(0, 1)
+          local G = love.graphics
+          local function cover()
+            for ty = 3, 5 do
+              for tx = 0, 4 do G.draw(menuImage, quad, tx * 8, ty * 8) end
+            end
+          end
+          G.setColor(1, 1, 1, 1)
+          if colors and GbcPalette.available() then
+            GbcPalette.with(colors, cover)
+          else
+            cover()
+          end
+          -- The art's ball is x 2..13, y 4..15 of its 16x16 frame; at 2x that
+          -- is 24x24, centred in the 40x24 picture at (8, 24).
+          drawBallArt(editableEntry(itemId), 8 - 4, 24 - 8, 2)
+        end)
+        if not ok then drawFail("pack ball", err) end
+        return res
+      end
+    else
+      Runtime.reportError("pokeball_colors",
+        "pack ball: PackMenu seam missing")
     end
 
     mod.log:info("pokeball_colors: Gold colouring installed")

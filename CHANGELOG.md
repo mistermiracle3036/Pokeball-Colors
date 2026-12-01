@@ -4,15 +4,33 @@ All notable changes to Pokeball Colors are documented here. Format
 follows [Keep a Changelog](https://keepachangelog.com); the top heading
 always matches the version in `manifest.json`.
 
-## 0.1.77
+## 0.1.78
 
 **Updating from v0.1.73?** Pokeball Colors now runs on the Gen 3 games:
 FireRed, LeafGreen, Ruby, Sapphire and Emerald. On Gold, Silver and Crystal
 the BALL COLORS editor looks like the game's own menus: no button hints, and
-its lists are spaced two lines apart like the Mart. Red, Blue and Yellow keep
-their editor as it was.
+its lists are spaced two lines apart like the Mart. Your ball colours now also
+show in three more places there (below). The START menu entry sits just above
+QUIT, and on a Red, Blue or Yellow PC, B takes you back to the PC's list.
 
-New in this version, two fixes:
+New in this version:
+
+- **Your balls in battle:** on Gold, Silver and Crystal, the row of balls
+  beside your side at the start of a battle shows each Pokemon in its own
+  ball's colours. The other trainer's row stays as it was.
+- **Summary:** the third page of a Pokemon's summary shows the ball it was
+  caught in, beside OT/.
+- **Pack:** in the BALLS pocket, the picture on the left shows the ball
+  you have highlighted, in your colours.
+- **START menu name:** on Gold, Silver and Crystal the START entry is now
+  called COLORS, so it fits the menu (it was cut off as "BALL COL"). The
+  PC entry is still BALL COLORS.
+- **With Pokeball Seals:** the PC has one BALLS entry that opens a short
+  list, COLORS and SEALS, instead of two entries that pushed the PC's own
+  options off the screen. This needs a Pokeball Seals update as well;
+  until then the two entries stay separate.
+
+Fixed since v0.1.73:
 
 - **START menu:** with BALL COLORS on the START menu, it now always sits
   just above QUIT. Before, it could land below QUIT when another mod had
@@ -32,17 +50,21 @@ The Gen 3 changes in detail:
   OUTLINE colour, or step through the presets. The ball keeps its own
   shading, and ORIGINAL or RESTORE puts it back exactly as the game drew it.
 
+## 0.1.77
+
+Test build only; everything in it is described under 0.1.78.
+
 ## 0.1.76
 
-Test build only; everything in it is described under 0.1.77.
+Test build only; everything in it is described under 0.1.78.
 
 ## 0.1.75
 
-Test build only; everything in it is described under 0.1.77.
+Test build only; everything in it is described under 0.1.78.
 
 ## 0.1.74
 
-Test build only; everything in it is described under 0.1.77.
+Test build only; everything in it is described under 0.1.78.
 
 ## 0.1.73
 
