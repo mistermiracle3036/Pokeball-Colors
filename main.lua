@@ -66,7 +66,7 @@
 -- through), and the GEN1/MODERN catch math (pure cosmetics).
 
 return function(mod)
-  local VERSION = "0.1.78"
+  local VERSION = "0.1.79"
   mod.exports.version = VERSION
 
   mod.options:define({
@@ -2520,8 +2520,12 @@ return function(mod)
                                   isMenu = true })
     end
 
+    -- COLORS (0.1.79): the START window is 7 tiles wide (src/ui/game3/
+    -- start_menu.lua:483-494 at v0.4.8), so "BALL COLORS" ran off it.
+    -- So the row is named COLORS here too,
+    -- matching Gold/Silver/Crystal.
     gen3EditorRow = function()
-      return { id = EDITOR_PC_ROW, label = "BALL COLORS",
+      return { id = EDITOR_PC_ROW, label = "COLORS",
                onSelect = function() openEditor() end }
     end
 
