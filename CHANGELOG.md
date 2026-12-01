@@ -4,14 +4,23 @@ All notable changes to Pokeball Colors are documented here. Format
 follows [Keep a Changelog](https://keepachangelog.com); the top heading
 always matches the version in `manifest.json`.
 
-## 0.1.76
+## 0.1.77
 
 **Updating from v0.1.73?** Pokeball Colors now runs on the Gen 3 games:
-FireRed, LeafGreen, Ruby, Sapphire and Emerald.
+FireRed, LeafGreen, Ruby, Sapphire and Emerald. On Gold, Silver and Crystal
+the BALL COLORS editor looks like the game's own menus: no button hints, and
+its lists are spaced two lines apart like the Mart. Red, Blue and Yellow keep
+their editor as it was.
 
-New in this version: on Gold, Silver and Crystal the BALL COLORS editor now
-looks like the game's own menus. The button hints are gone, and its lists
-are spaced two lines apart like the Mart. Red, Blue and Yellow are unchanged.
+New in this version, two fixes:
+
+- **START menu:** with BALL COLORS on the START menu, it now always sits
+  just above QUIT. Before, it could land below QUIT when another mod had
+  added its own row (a market or a credits screen).
+- **Red, Blue and Yellow PC:** pressing B in BALL COLORS now takes you back
+  to the PC's list, like every other PC option, instead of closing the PC.
+
+The Gen 3 changes in detail:
 
 - Gen 3 already draws every ball in its own colours, so battles look
   exactly as they did until you change something.
@@ -23,17 +32,17 @@ are spaced two lines apart like the Mart. Red, Blue and Yellow are unchanged.
   OUTLINE colour, or step through the presets. The ball keeps its own
   shading, and ORIGINAL or RESTORE puts it back exactly as the game drew it.
 
-Since the 0.1.74 test build: the ball colours were checked against all
-five Gen 3 games, not just FireRed and Emerald, and a plain Poke Ball on the
-healing machine now always uses that game's own red.
+## 0.1.76
+
+Test build only; everything in it is described under 0.1.77.
 
 ## 0.1.75
 
-Test build only; everything in it is described under 0.1.76.
+Test build only; everything in it is described under 0.1.77.
 
 ## 0.1.74
 
-Test build only; everything in it is described under 0.1.75.
+Test build only; everything in it is described under 0.1.77.
 
 ## 0.1.73
 

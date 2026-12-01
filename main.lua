@@ -66,7 +66,7 @@
 -- through), and the GEN1/MODERN catch math (pure cosmetics).
 
 return function(mod)
-  local VERSION = "0.1.76"
+  local VERSION = "0.1.77"
   mod.exports.version = VERSION
 
   mod.options:define({
@@ -1637,18 +1637,22 @@ return function(mod)
         break
       end
     end
-    table.insert(out, at, editorRow(game))
+    -- keepOpen: Gen 1's Menu pops the PC menu before
+    -- running a row unless the row says keepOpen (engine src/ui/Menu.lua:107-110
+    -- at v0.4.8), so B from the editor fell through to the overworld.  Kept
+    -- open, the PC list is under the (opaque) editor and B lands back on it,
+    -- as the vanilla rows' openSub does.  Gen 2's PC menus ignore the field.
+    local row = editorRow(game)
+    row.keepOpen = true
+    table.insert(out, at, row)
     return out
   end)
 
   -- The START menu alternative.  Same row shape as the PC's, and the same
   -- guard against inserting twice if the hook runs more than once.
   --
-  -- Placed before the LAST row rather than appended: the engine adds QUIT
-  -- immediately before calling this hook (StartMenu.lua:165-175), so the
-  -- final entry is the way out and a new row belongs above it.  A positional
-  -- guess, deliberately -- matching on the label would mean matching a
-  -- localised string.  Worst case it lands one row off, never wrong.
+  -- Placed directly above QUIT, the way out (found by id or label below;
+  -- the old "above the last row" guess broke once other mods appended).
   local gen3EditorRow                -- set by installGen3, Gen 3 boots only
   mod.hooks:wrap("ui.start_menu.items", function(next_, game, items)
     local out = next_(game, items)
@@ -1672,7 +1676,27 @@ return function(mod)
     for _, row in ipairs(out) do
       if row.id == EDITOR_PC_ROW then return out end
     end
-    table.insert(out, math.max(1, #out), editorRow(game))
+    -- Above QUIT, found by identity: "above the last
+    -- row" put BALL COLORS below QUIT whenever another mod (MARKET, CREDITS)
+    -- had appended first.  Gen 2's QUIT carries id "quit"
+    -- (src/ui/gen2/StartMenu.lua:71); Gen 1's has no id, only the label
+    -- Strings("QUIT") (src/ui/StartMenu.lua:171), matched from the END so a
+    -- trainer named QUIT (the name row comes first) cannot be taken for it.
+    local at
+    for i = #out, 1, -1 do
+      if out[i].id == "quit" then at = i break end
+    end
+    if not at then
+      local okS, Strings = pcall(require, "src.core.Strings")
+      local okQ, quitLabel = false, nil
+      if okS then okQ, quitLabel = pcall(Strings, "QUIT") end
+      if okQ and type(quitLabel) == "string" then
+        for i = #out, 1, -1 do
+          if out[i].id == nil and out[i].label == quitLabel then at = i break end
+        end
+      end
+    end
+    table.insert(out, at or math.max(1, #out), editorRow(game))
     return out
   end)
 
