@@ -66,7 +66,7 @@
 -- through), and the GEN1/MODERN catch math (pure cosmetics).
 
 return function(mod)
-  local VERSION = "0.1.79"
+  local VERSION = "0.1.80"
   mod.exports.version = VERSION
 
   mod.options:define({
@@ -2203,6 +2203,384 @@ return function(mod)
         local ball = ballForItem(mon and (mon.pokeball or mon.ball) or 4)
         local img = ball and healImage(ball, fx)
         if img then love.graphics.draw(img, b.x, b.y) end
+      end
+    end
+
+    -- FOUR MORE PLACES (0.1.80).  The developer, 2026-12-05, picked all four:
+    -- "Bag ball picture (Recommended), Party screen balls, Battle-start ball
+    -- row, PokéNav Condition balls".  Each recolours the game's OWN art by
+    -- colour, read from the engine's cache like the throw sheet above, and
+    -- every wrap falls back to the engine's draw.  The bag picture follows the
+    -- player's saved colours only; the other three are a plain Poke Ball whose
+    -- only coloured part is the top, so they show each Pokemon's own ball by
+    -- its body colour (the heal machine's colour, `centerColor`).  Colours
+    -- below were read off the FireRed and Emerald caches (identical except
+    -- the battle-row highlight), engine v0.4.9, 2026-12-05.
+    do
+      local function enabled() return mod.options:get("enabled") end
+      local okPk, Pokemon = pcall(require, "src.core.game3.pokemon")
+      local BY_ITEM = {}
+      for _, b in ipairs(G3_BALLS) do BY_ITEM[b.item] = b end
+
+      -- Engine cache bytes, by the routes bag_chrome.lua read_bytes and
+      -- scene_kit.lua Kit.rgbaImage use.
+      local function cacheBytes(rel)
+        local okD, Dataset = pcall(require, "src.core.game3.dataset")
+        local cache = okD and Dataset and Dataset.cache and Dataset.cache()
+        local d = cache and cache.read and cache:read(rel)
+        if type(d) == "string" and #d > 0 then return d end
+        local okC, CacheFs = pcall(require, "src.import.CacheFs")
+        if okC and CacheFs then
+          d = CacheFs.read and CacheFs.read(rel)
+          if type(d) == "string" and #d > 0 then return d end
+          d = CacheFs.readActive and CacheFs.readActive(rel)
+          if type(d) == "string" and #d > 0 then return d end
+        end
+        return nil
+      end
+      -- The engine's own root, never a literal copy: modkit refuses a mod
+      -- that names the generated tree (MK301).
+      local function cacheRoot()
+        local okE, Extract = pcall(require, "src.import.gba.extract_island1")
+        return okE and Extract and Extract.CACHE_ROOT or nil
+      end
+
+      -- Rectangle (x0, y0, w, h) of an RGBA byte sheet `sw` wide, recoloured.
+      local function bakeBytes(src, sw, x0, y0, w, h, map)
+        if type(src) ~= "string" or #src < ((y0 + h - 1) * sw + x0 + w) * 4 then
+          return nil
+        end
+        local out, n = {}, 0
+        for y = y0, y0 + h - 1 do
+          for x = x0, x0 + w - 1 do
+            local o = (y * sw + x) * 4
+            local r, g, b, a = src:byte(o + 1, o + 4)
+            local c = a > 0 and map[rgbKey(r, g, b)]
+            if c then r, g, b = c[1], c[2], c[3] end
+            n = n + 1
+            out[n] = string.char(r, g, b, a)
+          end
+        end
+        local okI, data = pcall(love.image.newImageData, w, h, "rgba8",
+          table.concat(out))
+        if not okI then
+          g3Fail("ball art: %s", tostring(data))
+          return nil
+        end
+        local img = love.graphics.newImage(data)
+        img:setFilter("nearest", "nearest")
+        return img
+      end
+
+      -- The Pokemon's own ball, or nil to draw the game's.  Eggs stay vanilla.
+      local function monBall(mon)
+        if not (enabled() and type(mon) == "table") then return nil end
+        if okPk and Pokemon and Pokemon.isEgg and Pokemon.isEgg(mon) then return nil end
+        return ballForItem(mon.pokeball or mon.ball or 4)
+      end
+
+      -- Red-topped art: `top` are its red shades, `ref` the main one.  Each
+      -- becomes the ball's body colour at the same relative lightness.  A
+      -- Poke Ball at its own red keeps the game's art untouched.
+      local POKE_MAIN = { 173, 0, 0 }         -- POKE_BALL body[2], the throw's red
+      local function topImage(art, ball, cache, build)
+        local t = centerColor(ball, POKE_MAIN)
+        if ball.id == "POKE_BALL" and sameRgb(t, POKE_MAIN) then return nil end
+        local key = rgbKey(t[1], t[2], t[3])
+        local hit = cache[key]
+        if hit ~= nil then return hit or nil end
+        local map = {}
+        for _, s in ipairs(art.top) do
+          map[rgbKey(s[1], s[2], s[3])] = shade(s, art.ref, t)
+        end
+        local img = build(map)
+        cache[key] = img or false
+        return img
+      end
+
+      -- BAG PICTURE.  Item icons have their own palettes (not the throw
+      -- sheet's), so each ball's icon shades are listed by role.  FireRed
+      -- and Emerald carry identical icons (checked 2026-12-05).
+      local ICON = {
+        [1] = { body = { {181,58,247}, {115,49,206}, {107,49,197}, {206,66,255} },
+                bodyRef = {181,58,247},
+                accent = { {230,33,197}, {181,0,148}, {255,197,255} },
+                accentRef = {230,33,197} },                              -- Master
+        [2] = { body = { {255,214,58}, {214,173,16}, {255,247,90} }, bodyRef = {255,214,58},
+                accent = { {115,132,148}, {82,99,107}, {58,74,90}, {165,181,197} },
+                accentRef = {115,132,148} },                             -- Ultra
+        [3] = { body = { {58,148,255}, {49,82,214}, {49,66,148}, {58,214,255} },
+                bodyRef = {58,148,255},
+                accent = { {189,49,49}, {247,74,74}, {255,173,173} },
+                accentRef = {189,49,49} },                               -- Great
+        [4] = { body = { {255,148,58}, {222,90,58}, {156,74,58} }, bodyRef = {255,148,58},
+                accent = { {255,214,58} }, accentRef = {255,214,58} },  -- Poke
+        [5] = { body = { {197,181,58}, {222,214,123}, {156,181,82}, {115,99,0},
+                         {99,123,25}, {74,99,0} }, bodyRef = {197,181,58},
+                accent = { {74,148,99}, {16,90,49}, {107,181,140} },
+                accentRef = {74,148,99} },                               -- Safari
+        [6] = { body = { {74,181,197}, {74,123,140}, {74,107,123} }, bodyRef = {74,181,197},
+                accent = { {58,230,239} }, accentRef = {58,230,239} },  -- Net
+        [7] = { body = { {90,165,255}, {41,115,214}, {140,206,255} }, bodyRef = {90,165,255},
+                accent = { {148,239,247} }, accentRef = {148,239,247} }, -- Dive
+        [8] = { body = { {123,197,58}, {99,148,66}, {82,123,58}, {181,247,58} },
+                bodyRef = {123,197,58},
+                accent = { {230,230,132}, {173,173,74}, {247,247,156} },
+                accentRef = {230,230,132} },                             -- Nest
+        [9] = { body = { {255,148,58}, {222,90,58}, {156,74,58} }, bodyRef = {255,148,58},
+                accent = { {247,239,58}, {222,206,58}, {255,214,58}, {247,247,140},
+                           {181,165,58} }, accentRef = {247,239,58} },   -- Repeat
+        [10] = { body = { {222,90,58}, {156,74,58}, {255,148,58} }, bodyRef = {222,90,58},
+                 accent = { {255,214,58} }, accentRef = {255,214,58} }, -- Timer
+        [11] = { body = { {123,123,132} }, bodyRef = {123,123,132},
+                 accent = { {214,156,49}, {255,239,82}, {230,181,107}, {255,255,148},
+                            {255,214,58}, {255,148,58}, {222,90,58}, {181,82,58},
+                            {156,74,58} }, accentRef = {214,156,49} },  -- Luxury
+        [12] = { body = { {255,255,255}, {222,206,247}, {165,165,197} },
+                 bodyRef = {255,255,255},
+                 accent = { {156,74,58}, {222,90,58} }, accentRef = {156,74,58} }, -- Premier
+      }
+      local ICON_OUTLINE = rgbKey(49, 49, 49)
+
+      local function iconMap(ball)
+        local roles = ICON[ball.item]
+        local e = roles and savedFor(ball)
+        if not e then return nil end
+        local map, any = {}, false
+        local function paint(list, ref, t)
+          for _, s in ipairs(list) do map[rgbKey(s[1], s[2], s[3])] = shade(s, ref, t) end
+          any = true
+        end
+        if type(e.body) == "table" and not sameRgb(e.body, ball.bodyRef) then
+          paint(roles.body, roles.bodyRef, centerColor(ball, POKE_MAIN))
+        end
+        if type(e.accent) == "table" and not sameRgb(e.accent, ball.accentRef) then
+          paint(roles.accent, roles.accentRef, e.accent)
+        end
+        local third = e.outline or e.line
+        if type(third) == "table" and not sameRgb(third, OUTLINE) then
+          map[ICON_OUTLINE] = rgbCopy(third)
+          any = true
+        end
+        return any and map or nil, e
+      end
+
+      -- itemId -> ball, or nil.  Item numbers are shared by all five games.
+      local function ballItem(itemId)
+        local okI, ItemsData = pcall(require, "src.core.game3.items_data")
+        local id = okI and ItemsData and ItemsData.toNumericId
+                   and ItemsData.toNumericId(itemId) or tonumber(itemId)
+        return id and BY_ITEM[id]
+      end
+
+      local iconImgs = {}                     -- item -> { from = entry, img }
+      local function iconFor(ball, bytesFn, sw, x0, y0)
+        local map, e = iconMap(ball)
+        if not map then return nil end
+        local slot = iconImgs[ball.item]
+        if slot and slot.from == e then return slot.img or nil end
+        local img = bakeBytes(bytesFn(), sw, x0, y0, 24, 24, map)
+        iconImgs[ball.item] = { from = e, img = img or false }
+        return img
+      end
+
+      -- FireRed / LeafGreen: one 24x24 file per item (bag_chrome.lua:381).
+      -- iconImage feeds the bag, the item PC, the shop and the Berry Pouch.
+      local okFB, FrBag = pcall(require, "src.ui.game3.bag_chrome")
+      if okFB and type(FrBag) == "table" and FrBag.iconImage then
+        FrBag._pbcOriginals = FrBag._pbcOriginals or { iconImage = FrBag.iconImage }
+        local vanillaIconImage = FrBag._pbcOriginals.iconImage
+        FrBag.iconImage = function(itemId, ...)
+          local ok, img = pcall(function()
+            local ball = ballItem(itemId)
+            if not ball then return nil end
+            local okX, BCE = pcall(require, "src.import.gba.bag_chrome_extract")
+            local sub = okX and BCE and BCE.CACHE_SUB or "items/bag"
+            local root = cacheRoot()
+            if not root then return nil end
+            return iconFor(ball, function()
+              return cacheBytes(string.format("%s/%s/icons/%d.rgba", root, sub, ball.item))
+            end, 24, 0, 0)
+          end)
+          if ok and img then return img end
+          if not ok then g3Fail("bag picture: %s", tostring(img)) end
+          return vanillaIconImage(itemId, ...)
+        end
+      end
+
+      -- Ruby / Sapphire / Emerald: one 24-wide sheet, row = item number
+      -- (rse/bag_chrome.lua:63).  Feeds the bag, the item PC and the shop.
+      local okRB, RseBag = pcall(require, "src.ui.game3.rse.bag_chrome")
+      if okRB and type(RseBag) == "table" and RseBag.drawItemIcon then
+        RseBag._pbcOriginals = RseBag._pbcOriginals or { drawItemIcon = RseBag.drawItemIcon }
+        local vanillaDrawItemIcon = RseBag._pbcOriginals.drawItemIcon
+        local rseSheet                        -- bytes, or false once missing
+        RseBag.drawItemIcon = function(index, x, y, rotation, ox, oy, ...)
+          local ok, img = pcall(function()
+            local ball = BY_ITEM[tonumber(index) or -1]
+            if not ball then return nil end
+            local m = RseBag.manifest and RseBag.manifest()
+            local icons = m and m.icons
+            if not (icons and icons.rgba and icons.w == 24) then return nil end
+            return iconFor(ball, function()
+              if rseSheet == nil then rseSheet = cacheBytes(icons.rgba) or false end
+              return rseSheet or nil
+            end, icons.w, 0, ball.item * 24)
+          end)
+          if ok and img then
+            love.graphics.setColor(1, 1, 1, 1)
+            love.graphics.draw(img, x, y, rotation or 0, 1, 1, ox or 0, oy or 0)
+            return
+          end
+          if not ok then g3Fail("bag picture: %s", tostring(img)) end
+          return vanillaDrawItemIcon(index, x, y, rotation, ox, oy, ...)
+        end
+      end
+
+      -- PARTY SCREEN.  Every slot's ball is one OAM sprite sharing the
+      -- engine's 32x64 sheet (party_menu.lua:963, set by sync_all_oam each
+      -- frame).  drawSlot runs after that sync and before the sprites flush
+      -- (party_menu.lua:3110-3121), so its wrap gives each sprite a sheet in
+      -- that Pokemon's ball colour.  Ruby/Sapphire draw no party balls.
+      local PARTY_ART = { ref = {181,66,0},
+                          top = { {181,66,0}, {197,82,0}, {247,181,123} } }
+      local okPC, PartyChrome = pcall(require, "src.ui.game3.party_chrome")
+      local okO, Oam = pcall(require, "src.core.game3.oam")
+      if okPC and type(PartyChrome) == "table" and PartyChrome.drawSlot and okO and Oam then
+        local partyImgs, partyBytes = {}, nil
+        local function partyImage(ball, entry)
+          return topImage(PARTY_ART, ball, partyImgs, function(map)
+            if partyBytes == nil then
+              local root = cacheRoot()
+              partyBytes = root and cacheBytes(root .. "/pokemon/party/status_balls.rgba") or false
+            end
+            local h = (entry.frameH or entry.h or 32) * (entry.frameCount or 2)
+            return partyBytes and bakeBytes(partyBytes, entry.w or 32, 0, 0, entry.w or 32, h, map)
+          end)
+        end
+        local function recolourParty()
+          if PartyChrome._nativeDelegate then return end
+          local PM = package.loaded["src.ui.game3.party_menu"]
+          local oam, party = PM and PM._oam, PM and PM._party
+          if not (oam and party) then return end
+          local entry = PartyChrome.ballEntry()
+          if not (entry and entry.image) then return end
+          for i, slot in pairs(oam) do
+            local s = slot.ball and Oam.get(slot.ball)
+            if s then
+              local ball = monBall(party[i])
+              local img = ball and partyImage(ball, entry) or entry.image
+              if s.image ~= img then Oam.setImage(slot.ball, img, s.quad) end
+            end
+          end
+        end
+        PartyChrome._pbcOriginals = PartyChrome._pbcOriginals or { drawSlot = PartyChrome.drawSlot }
+        local vanillaDrawSlot = PartyChrome._pbcOriginals.drawSlot
+        PartyChrome.drawSlot = function(...)
+          vanillaDrawSlot(...)
+          local ok, err = pcall(recolourParty)
+          if not ok then g3Fail("party balls: %s", tostring(err)) end
+        end
+      end
+
+      -- BATTLE-START ROW.  drawPartyBar draws slot i of the player's row
+      -- from st.playerParty[i] (intro_seq.lua:371/555) through
+      -- BattleChrome.drawPartyBall, looked up per call; the wrap swaps that
+      -- for the call, as the Gen 2 ball row does.  Only "ok" balls are
+      -- coloured: status, fainted and empty keep the game's grey circles.
+      local BATTLE_ART = { ref = {222,107,90},
+                           top = { {222,107,90}, {255,181,66}, {247,148,115} } }
+      local okBC, BattleChrome = pcall(require, "src.ui.game3.battle_chrome")
+      if okBC and type(BattleChrome) == "table" and BattleChrome.drawPartyBar then
+        local battleImgs = {}
+        local function battleImage(ball)
+          return topImage(BATTLE_ART, ball, battleImgs, function(map)
+            -- tile 66 (battle_chrome.lua:797) of the 320x24 sheet
+            return bakeBytes(BattleChrome._elementsRaw, 320, (66 % 40) * 8,
+              math.floor(66 / 40) * 8, 8, 8, map)
+          end)
+        end
+        BattleChrome._pbcOriginals = BattleChrome._pbcOriginals
+          or { drawPartyBar = BattleChrome.drawPartyBar }
+        local vanillaPartyBar = BattleChrome._pbcOriginals.drawPartyBar
+        BattleChrome.drawPartyBar = function(x, y, balls, ox, isOpponent, opts, ...)
+          if isOpponent or not enabled() then
+            return vanillaPartyBar(x, y, balls, ox, isOpponent, opts, ...)
+          end
+          local st = Ui._st
+          local party = st and (st.playerParty or (st.player and { st.player.mon }))
+          if type(party) ~= "table" then
+            return vanillaPartyBar(x, y, balls, ox, isOpponent, opts, ...)
+          end
+          local hidden = type(opts) == "table" and opts.ballHidden or {}
+          local order = {}
+          for i = 1, 6 do if not hidden[i] then order[#order + 1] = i end end
+          local k = 0
+          local inner = BattleChrome.drawPartyBall
+          BattleChrome.drawPartyBall = function(bx, by, kind, alpha, ...)
+            k = k + 1
+            local i = order[k]
+            local ball = (kind or "ok") == "ok" and i and monBall(party[i])
+            local img = ball and battleImage(ball)
+            if not img then return inner(bx, by, kind, alpha, ...) end
+            love.graphics.setColor(1, 1, 1, alpha or 1)
+            love.graphics.draw(img, bx, by)
+            love.graphics.setColor(1, 1, 1, 1)
+          end
+          local ok, err = pcall(vanillaPartyBar, x, y, balls, ox, isOpponent, opts, ...)
+          BattleChrome.drawPartyBall = inner
+          if not ok then g3Fail("battle ball row: %s", tostring(err)) end
+        end
+      end
+
+      -- POKENAV CONDITION (Emerald).  drawBalls draws list row i's ball at
+      -- y = i*20 from one 16x32 sheet, frame 0 lit and frame 1 pale
+      -- (rse/pokenav/condition.lua:468); the wrap swaps Gfx.drawImage for
+      -- the call and draws that row's Pokemon's ball instead.
+      local COND_ART = { ref = {255,123,90},
+                         top = { {255,123,90}, {247,115,82}, {255,197,140}, {247,189,132} } }
+      local okCS, Cond = pcall(require, "src.ui.game3.rse.pokenav.condition")
+      local okG, Gfx = pcall(require, "src.ui.game3.rse.pokenav.gfx")
+      if okCS and type(Cond) == "table" and Cond.drawBalls and okG and type(Gfx) == "table" then
+        local condImgs, condBytes, condW, condH = {}, nil, 0, 0
+        local function condImage(ball, path)
+          return topImage(COND_ART, ball, condImgs, function(map)
+            if condBytes == nil then
+              condBytes = false
+              local okA, id = pcall(Assets.imageData, path)
+              if not (okA and id) then okA, id = pcall(love.image.newImageData, path) end
+              if okA and id then
+                condBytes, condW, condH = id:getString(), id:getWidth(), id:getHeight()
+              end
+            end
+            return condBytes and bakeBytes(condBytes, condW, 0, 0, condW, condH, map)
+          end)
+        end
+        Cond._pbcOriginals = Cond._pbcOriginals or { drawBalls = Cond.drawBalls }
+        local vanillaCondBalls = Cond._pbcOriginals.drawBalls
+        Cond.drawBalls = function(self, ...)
+          local sp = enabled() and type(self) == "table" and self.man and self.man.sprites
+          local ballsPath = sp and sp.balls and sp.balls.png
+          if not ballsPath then return vanillaCondBalls(self, ...) end
+          local inner = Gfx.drawImage
+          Gfx.drawImage = function(entry, qx, qy, w, h, dx, dy, alpha, ...)
+            if entry == ballsPath then
+              local okM, mon = pcall(self.mon, self, math.floor((dy or 0) / 20))
+              local ball = okM and monBall(mon)
+              local img = ball and condImage(ball, ballsPath)
+              if img then
+                Gfx.tint(alpha)
+                love.graphics.draw(img, Gfx.quad(img, qx, qy, w, h), dx, dy)
+                love.graphics.setColor(1, 1, 1, 1)
+                return
+              end
+            end
+            return inner(entry, qx, qy, w, h, dx, dy, alpha, ...)
+          end
+          local ok, err = pcall(vanillaCondBalls, self, ...)
+          Gfx.drawImage = inner
+          if not ok then g3Fail("condition balls: %s", tostring(err)) end
+        end
       end
     end
 

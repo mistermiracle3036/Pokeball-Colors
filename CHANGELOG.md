@@ -4,22 +4,38 @@ All notable changes to Pokeball Colors are documented here. Format
 follows [Keep a Changelog](https://keepachangelog.com); the top heading
 always matches the version in `manifest.json`.
 
-## 0.1.79
+## 0.1.80
 
 **Updating from v0.1.73?** Pokeball Colors now runs on the Gen 3 games:
-FireRed, LeafGreen, Ruby, Sapphire and Emerald. On Gold, Silver and Crystal
-the BALL COLORS editor looks like the game's own menus: no button hints, and
-its lists are spaced two lines apart like the Mart. Your ball colours now also
-show in three more places there (below). The START menu entry sits just above
-QUIT, and on a Red, Blue or Yellow PC, B takes you back to the PC's list.
+FireRed, LeafGreen, Ruby, Sapphire and Emerald, where your ball colours show
+in battle, at the Pokemon Center, in the Bag, on the party screen and more.
+On Gold, Silver and Crystal the BALL COLORS editor looks like the game's own
+menus: no button hints, and its lists are spaced two lines apart like the
+Mart. Your ball colours now also show in three more places there (below).
+The START menu entry sits just above QUIT, and on a Red, Blue or Yellow PC,
+B takes you back to the PC's list.
 
-New in this version:
+New in this version, on the Gen 3 games:
 
-- **START menu name on Gen 3:** on FireRed, LeafGreen, Ruby, Sapphire and
-  Emerald the START entry is now called COLORS. "BALL COLORS" ran off the
-  edge of that narrow menu.
+- **Bag:** the ball picture beside the list (and in the item PC and the
+  Poke Mart) shows the highlighted ball in your colours.
+- **Party screen:** the ball beside each Pokemon is now the ball it was
+  caught in, in that ball's colour, instead of the same red ball for all.
+- **Your balls in battle:** the row of balls beside your side at the start
+  of a battle shows each Pokemon's own ball colour. Fainted Pokemon, ones
+  with a status problem, and the other trainer's row look as they did.
+- **PokeNav (Emerald):** in CONDITION, the ball beside each Pokemon in the
+  list is its own ball's colour.
+
+Eggs keep the plain red ball everywhere. On these three screens the game's
+ball has one coloured half, so it shows the ball's main colour, not its
+stripes or bands.
 
 Also new since v0.1.73:
+
+- **START menu name on Gen 3:** the START entry is called COLORS on
+  FireRed, LeafGreen, Ruby, Sapphire and Emerald. "BALL COLORS" ran off the
+  edge of that narrow menu.
 
 - **Your balls in battle:** on Gold, Silver and Crystal, the row of balls
   beside your side at the start of a battle shows each Pokemon in its own
@@ -56,25 +72,29 @@ The Gen 3 changes in detail:
   OUTLINE colour, or step through the presets. The ball keeps its own
   shading, and ORIGINAL or RESTORE puts it back exactly as the game drew it.
 
+## 0.1.79
+
+Test build only; everything in it is described under 0.1.80.
+
 ## 0.1.78
 
-Test build only; everything in it is described under 0.1.79.
+Test build only; everything in it is described under 0.1.80.
 
 ## 0.1.77
 
-Test build only; everything in it is described under 0.1.79.
+Test build only; everything in it is described under 0.1.80.
 
 ## 0.1.76
 
-Test build only; everything in it is described under 0.1.79.
+Test build only; everything in it is described under 0.1.80.
 
 ## 0.1.75
 
-Test build only; everything in it is described under 0.1.79.
+Test build only; everything in it is described under 0.1.80.
 
 ## 0.1.74
 
-Test build only; everything in it is described under 0.1.79.
+Test build only; everything in it is described under 0.1.80.
 
 ## 0.1.73
 
