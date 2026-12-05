@@ -66,7 +66,7 @@
 -- through), and the GEN1/MODERN catch math (pure cosmetics).
 
 return function(mod)
-  local VERSION = "0.1.80"
+  local VERSION = "0.1.82"
   mod.exports.version = VERSION
 
   mod.options:define({
@@ -2169,12 +2169,16 @@ return function(mod)
       return img
     end
 
+    -- require, never package.loaded: a mod's `package` is the sandbox's
+    -- stand-in (engine/src/mods/LegacyCompat.lua:835-892) and its `loaded` is
+    -- always empty, so before 0.1.81 this found no party and every heal
+    -- machine slot drew as a Poke Ball (found by the 0.1.80 ChatGPT review).
     local function liveParty()
-      local R = package.loaded["src.core.game3.runtime"]
-      local s = R and R.getSession and R.getSession()
+      local okR, R = pcall(require, "src.core.game3.runtime")
+      local s = okR and type(R) == "table" and R.getSession and R.getSession()
       if not s then
-        local F = package.loaded["src.core.game3.field"]
-        s = F and F._session
+        local okF, F = pcall(require, "src.core.game3.field")
+        s = okF and type(F) == "table" and F._session
       end
       return s and type(s.party) == "table" and s.party or nil
     end
@@ -2286,15 +2290,17 @@ return function(mod)
       local function topImage(art, ball, cache, build)
         local t = centerColor(ball, POKE_MAIN)
         if ball.id == "POKE_BALL" and sameRgb(t, POKE_MAIN) then return nil end
+        -- One image per ball, replaced when its colour changes, so the cache
+        -- never holds more than the twelve balls (0.1.80 review).
         local key = rgbKey(t[1], t[2], t[3])
-        local hit = cache[key]
-        if hit ~= nil then return hit or nil end
+        local hit = cache[ball.col]
+        if hit and hit.key == key then return hit.img or nil end
         local map = {}
         for _, s in ipairs(art.top) do
           map[rgbKey(s[1], s[2], s[3])] = shade(s, art.ref, t)
         end
         local img = build(map)
-        cache[key] = img or false
+        cache[ball.col] = { key = key, img = img or false }
         return img
       end
 
@@ -2375,10 +2381,16 @@ return function(mod)
 
       local iconImgs = {}                     -- item -> { from = entry, img }
       local function iconFor(ball, bytesFn, sw, x0, y0)
-        local map, e = iconMap(ball)
-        if not map then return nil end
+        -- savedFor hands back the same table until the colours change, so a
+        -- hit skips the map build (drawn every frame the ball is highlighted).
         local slot = iconImgs[ball.item]
-        if slot and slot.from == e then return slot.img or nil end
+        local cur = ICON[ball.item] and savedFor(ball) or nil
+        if slot and slot.from == cur then return slot.img or nil end
+        local map, e = iconMap(ball)
+        if not map then
+          iconImgs[ball.item] = { from = cur, img = false }
+          return nil
+        end
         local img = bakeBytes(bytesFn(), sw, x0, y0, 24, 24, map)
         iconImgs[ball.item] = { from = e, img = img or false }
         return img
@@ -2460,8 +2472,10 @@ return function(mod)
         end
         local function recolourParty()
           if PartyChrome._nativeDelegate then return end
-          local PM = package.loaded["src.ui.game3.party_menu"]
-          local oam, party = PM and PM._oam, PM and PM._party
+          -- require (see liveParty): package.loaded is empty in the sandbox.
+          local okPM, PM = pcall(require, "src.ui.game3.party_menu")
+          if not (okPM and type(PM) == "table") then return end
+          local oam, party = PM._oam, PM._party
           if not (oam and party) then return end
           local entry = PartyChrome.ballEntry()
           if not (entry and entry.image) then return end
