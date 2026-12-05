@@ -4,23 +4,33 @@ All notable changes to Pokeball Colors are documented here. Format
 follows [Keep a Changelog](https://keepachangelog.com); the top heading
 always matches the version in `manifest.json`.
 
-## 0.1.80
+## 0.1.82
 
 **Updating from v0.1.73?** Pokeball Colors now runs on the Gen 3 games:
 FireRed, LeafGreen, Ruby, Sapphire and Emerald, where your ball colours show
-in battle, at the Pokemon Center, in the Bag, on the party screen and more.
+in battle and at the Pokemon Center, and on FireRed, LeafGreen and Emerald
+also in the Bag and on the party screen.
 On Gold, Silver and Crystal the BALL COLORS editor looks like the game's own
 menus: no button hints, and its lists are spaced two lines apart like the
 Mart. Your ball colours now also show in three more places there (below).
 The START menu entry sits just above QUIT, and on a Red, Blue or Yellow PC,
 B takes you back to the PC's list.
 
-New in this version, on the Gen 3 games:
+New in this version:
 
-- **Bag:** the ball picture beside the list (and in the item PC and the
-  Poke Mart) shows the highlighted ball in your colours.
-- **Party screen:** the ball beside each Pokemon is now the ball it was
-  caught in, in that ball's colour, instead of the same red ball for all.
+- **Pokemon Center on Gen 3:** the healing machine now really shows each of
+  your Pokemon's own ball. Until now every slot showed a Poke Ball.
+- **Party screen:** the ball beside each Pokemon now changes as described
+  below (in 0.1.80 it stayed red).
+
+Also new since v0.1.73, on the Gen 3 games:
+
+- **Bag (FireRed, LeafGreen, Emerald):** the ball picture beside the list
+  (and in the item PC and the Poke Mart) shows the highlighted ball in your
+  colours. Ruby and Sapphire's Bag has no item picture.
+- **Party screen (FireRed, LeafGreen, Emerald):** the ball beside each
+  Pokemon is now the ball it was caught in, in that ball's colour, instead of
+  the same red ball for all. Ruby and Sapphire's party screen has no balls.
 - **Your balls in battle:** the row of balls beside your side at the start
   of a battle shows each Pokemon's own ball colour. Fainted Pokemon, ones
   with a status problem, and the other trainer's row look as they did.
@@ -72,29 +82,38 @@ The Gen 3 changes in detail:
   OUTLINE colour, or step through the presets. The ball keeps its own
   shading, and ORIGINAL or RESTORE puts it back exactly as the game drew it.
 
+## 0.1.81
+
+Never published (the build was refused for carrying a test file); its
+changes are described under 0.1.82.
+
+## 0.1.80
+
+Test build only; everything in it is described under 0.1.82.
+
 ## 0.1.79
 
-Test build only; everything in it is described under 0.1.80.
+Test build only; everything in it is described under 0.1.82.
 
 ## 0.1.78
 
-Test build only; everything in it is described under 0.1.80.
+Test build only; everything in it is described under 0.1.82.
 
 ## 0.1.77
 
-Test build only; everything in it is described under 0.1.80.
+Test build only; everything in it is described under 0.1.82.
 
 ## 0.1.76
 
-Test build only; everything in it is described under 0.1.80.
+Test build only; everything in it is described under 0.1.82.
 
 ## 0.1.75
 
-Test build only; everything in it is described under 0.1.80.
+Test build only; everything in it is described under 0.1.82.
 
 ## 0.1.74
 
-Test build only; everything in it is described under 0.1.80.
+Test build only; everything in it is described under 0.1.82.
 
 ## 0.1.73
 

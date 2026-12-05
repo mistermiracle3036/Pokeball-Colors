@@ -1,0 +1,2 @@
+# Files modkit pack must not put in the release zip (exact paths; directories are not matched).
+tests/no_package_loaded.lua
