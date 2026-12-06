@@ -4,139 +4,126 @@ All notable changes to Pokeball Colors are documented here. Format
 follows [Keep a Changelog](https://keepachangelog.com); the top heading
 always matches the version in `manifest.json`.
 
-## 0.1.84
+## 0.1.85
 
 **Updating from v0.1.73?** Pokeball Colors now runs on the Gen 3 games:
-FireRed, LeafGreen, Ruby, Sapphire and Emerald, where your ball colours show
-in battle and at the Pokemon Center, and on FireRed, LeafGreen and Emerald
-also in the Bag and on the party screen. With Too Many Balls, its newer
-balls join in there too.
-On Gold, Silver and Crystal the BALL COLORS editor looks like the game's own
-menus: no button hints, and its lists are spaced two lines apart like the
-Mart. Your ball colours now also show in three more places there (below).
-The START menu entry sits just above QUIT, and on a Red, Blue or Yellow PC,
-B takes you back to the PC's list.
+FireRed, LeafGreen, Ruby, Sapphire and Emerald. Design your balls from
+COLORS on the START menu. Your colours show in battle and on the Pokemon
+Center's healing machine, and on FireRed, LeafGreen and Emerald also in the
+Bag and on the party screen. With Too Many Balls, its newer balls join in.
+On Gold, Silver and Crystal your colours now also show in the battle-start
+ball row, on the summary and in the Pack, and the editor looks like the
+game's own menus.
 
-New in this version:
+New in this version: nothing changes in play. These notes and the README
+now cover the Gen 3 games.
 
-- **Too Many Balls on Gen 3:** when Too Many Balls adds its Quick, Dusk,
-  Heal, Dream, Cherish, Moon and Fast Balls to a Gen 3 game, they work like
-  the game's own balls here. The healing machine, the party screen, the
-  battle-start row and the PokeNav CONDITION list show each in its own
-  colour, and they are at the end of the COLORS list, where you can change
-  their colours like any other ball. Too Many Balls draws them in the
-  colours you pick. Without Too Many Balls nothing changes.
+### Gen 3: FireRed, LeafGreen, Ruby, Sapphire and Emerald
 
-Also new since v0.1.73, on Gold, Silver and Crystal:
-
-- **Summary on Gold, Silver and Crystal:** the ball a Pokemon was caught in
-  now sits in the top half of the stats page, left of the page squares.
-  Beside OT/ it could cover the Pokemon's ability when other mods show one.
-- **IVs and EVs:** the ball no longer draws over the stat views you open
-  with SELECT on that page.
-
-Also new since v0.1.73, on the Gen 3 games:
-
-- **Pokemon Center:** the healing machine shows each of your Pokemon's own
-  ball. Before, every slot showed a Poke Ball.
-
-- **Bag (FireRed, LeafGreen, Emerald):** the ball picture beside the list
-  (and in the item PC and the Poke Mart) shows the highlighted ball in your
+- **COLORS** is on the START menu (these games have no PC entry for it).
+  Pick any of the 12 balls and change its BODY, ACCENT or OUTLINE colour, or
+  step through the presets. The ball keeps its own shading, and ORIGINAL or
+  RESTORE puts it back exactly as the game drew it. RESTORE ALL resets every
+  ball.
+- **Battle:** the ball you throw, its shakes and its send-out use your
+  colours. Gen 3 already draws every ball in its own colours, so battles
+  look as they did until you change one.
+- **Pokemon Center:** the healing machine shows each Pokemon's own ball,
+  in its colour, instead of a Poke Ball in every slot. Turn it off with
+  "Colored balls at POKeMON CENTER".
+- **Bag (FireRed, LeafGreen, Emerald):** the ball picture beside the list,
+  also in the item PC and the Poke Mart, shows the highlighted ball in your
   colours. Ruby and Sapphire's Bag has no item picture.
 - **Party screen (FireRed, LeafGreen, Emerald):** the ball beside each
-  Pokemon is now the ball it was caught in, in that ball's colour, instead of
+  Pokemon is the ball it was caught in, in that ball's colour, instead of
   the same red ball for all. Ruby and Sapphire's party screen has no balls.
+- **Battle start:** the row of balls beside your side shows each Pokemon's
+  own ball colour. Fainted Pokemon, ones with a status problem, and the
+  other trainer's row look as they did.
+- **PokeNav CONDITION (Emerald):** the ball beside each Pokemon in the list
+  is its own ball's colour.
+- **Too Many Balls:** when Too Many Balls adds its Quick, Dusk, Heal,
+  Dream, Cherish, Moon and Fast Balls to a Gen 3 game, they show in their
+  own colours on the healing machine, the party screen, the battle-start
+  row and in CONDITION, and they sit at the end of the COLORS list to
+  change like any other ball. Too Many Balls draws them in battle and in
+  the Bag in the colours you pick. Without Too Many Balls nothing changes.
+
+The healing machine, party screen, battle-start row and CONDITION draw a
+ball with one coloured half, so they show the ball's main colour, not its
+stripes or bands. Eggs keep the plain red ball everywhere.
+
+### Gold, Silver and Crystal
+
 - **Your balls in battle:** the row of balls beside your side at the start
-  of a battle shows each Pokemon's own ball colour. Fainted Pokemon, ones
-  with a status problem, and the other trainer's row look as they did.
-- **PokeNav (Emerald):** in CONDITION, the ball beside each Pokemon in the
-  list is its own ball's colour.
-
-Eggs keep the plain red ball everywhere. On these three screens the game's
-ball has one coloured half, so it shows the ball's main colour, not its
-stripes or bands.
-
-Also new since v0.1.73:
-
-- **START menu name on Gen 3:** the START entry is called COLORS on
-  FireRed, LeafGreen, Ruby, Sapphire and Emerald. "BALL COLORS" ran off the
-  edge of that narrow menu.
-
-- **Your balls in battle:** on Gold, Silver and Crystal, the row of balls
-  beside your side at the start of a battle shows each Pokemon in its own
-  ball's colours. The other trainer's row stays as it was.
-- **Summary:** the stats page of a Pokemon's summary shows the ball it was
-  caught in.
-- **Pack:** in the BALLS pocket, the picture on the left shows the ball
-  you have highlighted, in your colours.
-- **START menu name:** on Gold, Silver and Crystal the START entry is now
-  called COLORS, so it fits the menu (it was cut off as "BALL COL"). The
-  PC entry is still BALL COLORS.
+  of a battle shows each Pokemon in its own ball's colours. The other
+  trainer's row stays as it was.
+- **Summary:** the stats page shows the ball the Pokemon was caught in, in
+  the top half, left of the page squares. It stays off the IV and EV views
+  that other mods open with SELECT.
+- **Pack:** in the BALLS pocket, the picture on the left shows the ball you
+  have highlighted, in your colours.
+- **Editor:** BALL COLORS looks like the game's own menus: no button hints,
+  and its lists are spaced two lines apart like the Mart.
+- **START menu name:** the START entry is now called COLORS, so it fits the
+  menu (it was cut off as "BALL COL"). The PC entry is still BALL COLORS.
 - **With Pokeball Seals:** the PC has one BALLS entry that opens a short
   list, COLORS and SEALS, instead of two entries that pushed the PC's own
   options off the screen. This needs a Pokeball Seals update as well;
   until then the two entries stay separate.
 
-Fixed since v0.1.73:
+### Fixed
 
-- **START menu:** with BALL COLORS on the START menu, it now always sits
-  just above QUIT. Before, it could land below QUIT when another mod had
-  added its own row (a market or a credits screen).
+- **START menu:** with the editor on the START menu, its entry now always
+  sits just above QUIT. Before, it could land below QUIT when another mod
+  had added its own row (a market or a credits screen).
 - **Red, Blue and Yellow PC:** pressing B in BALL COLORS now takes you back
   to the PC's list, like every other PC option, instead of closing the PC.
 
-The Gen 3 changes in detail:
+## 0.1.84
 
-- Gen 3 already draws every ball in its own colours, so battles look
-  exactly as they did until you change something.
-- **Pokemon Center:** the healing machine shows each of your Pokemon's own
-  ball colour, instead of the same red ball in every slot. Turn it off with
-  "Colored balls at POKeMON CENTER".
-- **COLORS** is on the START menu in Gen 3 (those games have no PC
-  entry for it). Pick any of the 12 balls and change its BODY, ACCENT or
-  OUTLINE colour, or step through the presets. The ball keeps its own
-  shading, and ORIGINAL or RESTORE puts it back exactly as the game drew it.
+Test build only; everything in it is described under 0.1.85.
 
 ## 0.1.83
 
-Test build only; everything in it is described under 0.1.84.
+Test build only; everything in it is described under 0.1.85.
 
 ## 0.1.82
 
-Test build only; everything in it is described under 0.1.84.
+Test build only; everything in it is described under 0.1.85.
 
 ## 0.1.81
 
 Never published (the build was refused for carrying a test file); its
-changes are described under 0.1.84.
+changes are described under 0.1.85.
 
 ## 0.1.80
 
-Test build only; everything in it is described under 0.1.84.
+Test build only; everything in it is described under 0.1.85.
 
 ## 0.1.79
 
-Test build only; everything in it is described under 0.1.84.
+Test build only; everything in it is described under 0.1.85.
 
 ## 0.1.78
 
-Test build only; everything in it is described under 0.1.84.
+Test build only; everything in it is described under 0.1.85.
 
 ## 0.1.77
 
-Test build only; everything in it is described under 0.1.84.
+Test build only; everything in it is described under 0.1.85.
 
 ## 0.1.76
 
-Test build only; everything in it is described under 0.1.84.
+Test build only; everything in it is described under 0.1.85.
 
 ## 0.1.75
 
-Test build only; everything in it is described under 0.1.84.
+Test build only; everything in it is described under 0.1.85.
 
 ## 0.1.74
 
-Test build only; everything in it is described under 0.1.84.
+Test build only; everything in it is described under 0.1.85.
 
 ## 0.1.73
 

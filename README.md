@@ -1,14 +1,15 @@
 # Pokeball Colors
 
-For both Gen 1 and Gen 2. Colors all balls and includes a ball colors editor to let you customize the colors however you like.
+For Gen 1, Gen 2 and Gen 3. Colors all balls and includes a ball colors editor to let you customize the colors however you like.
 
 Covers all vanilla and mod balls.
 
 ## Design your own balls
 
 Open the PC and choose **BALL COLORS** — or move it to the START menu from the
-mod's options. Every ball in your game is listed, including balls other mods
-have added.
+mod's options (on Gold, Silver and Crystal the START entry is called
+**COLORS**). On the Gen 3 games it is always **COLORS** on the START menu.
+Every ball in your game is listed, including balls other mods have added.
 
 | | |
 | --- | --- |
@@ -38,7 +39,22 @@ in the editor.
 
 On Gen 2, Elm's starter balls match each starter — red for Cyndaquil, blue for
 Totodile, green for Chikorita — and Pokemon preview pictures use each species'
-own colors instead of grey.
+own colors instead of grey. Your colours also show in the row of balls at the
+start of a battle, on the summary's stats page and in the Pack's BALLS pocket.
+
+### Gen 3: FireRed, LeafGreen, Ruby, Sapphire and Emerald
+
+Gen 3 already draws every ball in its own colours, so nothing changes in
+battle until you change a ball in COLORS. There, the 12 balls keep their own
+shading as you change BODY, ACCENT or OUTLINE, and **ORIGINAL** or
+**RESTORE** puts a ball back exactly as the game drew it.
+
+Gen 3 draws every ball as a red Poke Ball in a few places; this mod shows each
+Pokemon's own ball there instead: the Pokemon Center's healing machine, your
+row of balls at the start of a battle, the party screen (FireRed, LeafGreen
+and Emerald) and PokeNav CONDITION (Emerald). These screens colour one half
+of the ball, so they show its main colour. The Bag's ball picture (FireRed,
+LeafGreen and Emerald) follows your colours too. Eggs keep the red ball.
 
 Purely cosmetic. No catch rates, items, marts or battle logic are changed by
 this mod.
@@ -47,6 +63,7 @@ this mod.
 
 - **Red, Blue and Yellow:** COLORS must be set to **ADVANCED**.
 - **Gold, Silver and Crystal:** nothing to set.
+- **FireRed, LeafGreen, Ruby, Sapphire and Emerald:** nothing to set.
 - gen1recomp **0.1.38 or newer** (Gen 2 needs **0.1.78+**, and is simply
   inactive on older builds). No hard mod dependencies.
 
@@ -97,13 +114,15 @@ afterward so the new code is actually live.
 
 ## Compatibility
 
-Works in Red, Blue, Yellow, Gold, Silver and Crystal. Nothing here touches map
-or text data, and there are no hard dependencies.
+Works in Red, Blue, Yellow, Gold, Silver, Crystal, FireRed, LeafGreen, Ruby,
+Sapphire and Emerald. Nothing here touches map or text data, and there are no
+hard dependencies.
 
 - **Custom Poké Balls** by magalvao — its nine balls color automatically.
 - **Too Many Balls** — its balls color automatically, and its Kecleon Ball
   takes the colour of whatever you throw it at. Customizing it overrides that;
-  **RESTORE** makes it dynamic again.
+  **RESTORE** makes it dynamic again. On the Gen 3 games, its Quick, Dusk,
+  Heal, Dream, Cherish, Moon and Fast Balls are in COLORS too.
 - **Snag Quest** (0.11.x+) — owns its Snag Ball's colour and registers it here.
 - **Dramatic Shape** — tested and working in voxel mode.
 - Any other ball mod — its balls appear in the editor on their own.
