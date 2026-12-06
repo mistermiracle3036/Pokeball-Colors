@@ -4,7 +4,7 @@ All notable changes to Pokeball Colors are documented here. Format
 follows [Keep a Changelog](https://keepachangelog.com); the top heading
 always matches the version in `manifest.json`.
 
-## 0.1.82
+## 0.1.83
 
 **Updating from v0.1.73?** Pokeball Colors now runs on the Gen 3 games:
 FireRed, LeafGreen, Ruby, Sapphire and Emerald, where your ball colours show
@@ -18,12 +18,16 @@ B takes you back to the PC's list.
 
 New in this version:
 
-- **Pokemon Center on Gen 3:** the healing machine now really shows each of
-  your Pokemon's own ball. Until now every slot showed a Poke Ball.
-- **Party screen:** the ball beside each Pokemon now changes as described
-  below (in 0.1.80 it stayed red).
+- **Summary on Gold, Silver and Crystal:** the ball a Pokemon was caught in
+  now sits in the top half of the stats page, left of the page squares.
+  Beside OT/ it could cover the Pokemon's ability when other mods show one.
+- **IVs and EVs:** the ball no longer draws over the stat views you open
+  with SELECT on that page.
 
 Also new since v0.1.73, on the Gen 3 games:
+
+- **Pokemon Center:** the healing machine shows each of your Pokemon's own
+  ball. Before, every slot showed a Poke Ball.
 
 - **Bag (FireRed, LeafGreen, Emerald):** the ball picture beside the list
   (and in the item PC and the Poke Mart) shows the highlighted ball in your
@@ -50,8 +54,8 @@ Also new since v0.1.73:
 - **Your balls in battle:** on Gold, Silver and Crystal, the row of balls
   beside your side at the start of a battle shows each Pokemon in its own
   ball's colours. The other trainer's row stays as it was.
-- **Summary:** the third page of a Pokemon's summary shows the ball it was
-  caught in, beside OT/.
+- **Summary:** the stats page of a Pokemon's summary shows the ball it was
+  caught in.
 - **Pack:** in the BALLS pocket, the picture on the left shows the ball
   you have highlighted, in your colours.
 - **START menu name:** on Gold, Silver and Crystal the START entry is now
@@ -82,38 +86,42 @@ The Gen 3 changes in detail:
   OUTLINE colour, or step through the presets. The ball keeps its own
   shading, and ORIGINAL or RESTORE puts it back exactly as the game drew it.
 
+## 0.1.82
+
+Test build only; everything in it is described under 0.1.83.
+
 ## 0.1.81
 
 Never published (the build was refused for carrying a test file); its
-changes are described under 0.1.82.
+changes are described under 0.1.83.
 
 ## 0.1.80
 
-Test build only; everything in it is described under 0.1.82.
+Test build only; everything in it is described under 0.1.83.
 
 ## 0.1.79
 
-Test build only; everything in it is described under 0.1.82.
+Test build only; everything in it is described under 0.1.83.
 
 ## 0.1.78
 
-Test build only; everything in it is described under 0.1.82.
+Test build only; everything in it is described under 0.1.83.
 
 ## 0.1.77
 
-Test build only; everything in it is described under 0.1.82.
+Test build only; everything in it is described under 0.1.83.
 
 ## 0.1.76
 
-Test build only; everything in it is described under 0.1.82.
+Test build only; everything in it is described under 0.1.83.
 
 ## 0.1.75
 
-Test build only; everything in it is described under 0.1.82.
+Test build only; everything in it is described under 0.1.83.
 
 ## 0.1.74
 
-Test build only; everything in it is described under 0.1.82.
+Test build only; everything in it is described under 0.1.83.
 
 ## 0.1.73
 

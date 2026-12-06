@@ -66,7 +66,7 @@
 -- through), and the GEN1/MODERN catch math (pure cosmetics).
 
 return function(mod)
-  local VERSION = "0.1.82"
+  local VERSION = "0.1.83"
   mod.exports.version = VERSION
 
   mod.options:define({
@@ -4331,11 +4331,17 @@ return function(mod)
         "party balls: BattleHud seam missing")
     end
 
-    -- (2) The summary's third (blue) page: the caught ball beside OT/.
+    -- (2) The summary's blue (stats) page: the caught ball.
     -- drawBluePage is the page body (SummaryMenu.lua:1296-1297), never
-    -- reached for an egg (drawPanel takes drawEggPage first).  OT/ is at
-    -- tile (0,12) and the OT name on row 13 (bluePlacements, :612-616).
-    local SUMMARY_BALL_X, SUMMARY_BALL_Y = 4 * 8 - 2, 12 * 8 - 6
+    -- reached for an egg (drawPanel takes drawEggPage first).
+    -- 0.1.83: the ball moved from beside OT/ (tile 4,12) to the top panel,
+    -- left of the page squares -- the developer's pick, Desk card
+    -- pokeball-summary-1656.  UI Theme lifts OT/ and puts ABILITY/ on row 11
+    -- whenever Modern Battles names an ability (UI-Theme/main.lua:771-795),
+    -- so the old spot covered the ability (playthrough note 6, REQUESTS
+    -- 1656).  The top panel is clear of every Live mod's stat text.
+    -- Ball pixels land at x 82-93, y 44-55 (the 16x16 art sits at +2,+4).
+    local SUMMARY_BALL_X, SUMMARY_BALL_Y = 80, 40
     local okSum, Summary = pcall(require, "src.ui.gen2.SummaryMenu")
     if okSum and type(Summary) == "table"
        and type(Summary.drawBluePage) == "function" then
@@ -4345,11 +4351,14 @@ return function(mod)
       Summary.drawBluePage = function(self, ...)
         local res = vanillaBlue(self, ...)
         local mon = self.mon
+        -- _mbView: Modern Battles' SELECT views (IVs/EVs, DVs/STAT EXP,
+        -- Modern-Battles/lib/rules/stat_judge.lua:123-146) replace the page
+        -- body; the ball was stamped over their stat rows (order 62 handback).
         if mod.options:get("enabled") and type(mon) == "table"
-           and mon.isEgg ~= true then
+           and mon.isEgg ~= true and self._mbView == nil then
           local ok, err = pcall(function()
-            drawBallArt(entryForRow(rowForMon(mon)),
-              SUMMARY_BALL_X, SUMMARY_BALL_Y, 1)
+            drawBallArt(entryForRow(rowForMon(mon)), SUMMARY_BALL_X,
+              SUMMARY_BALL_Y, 1)
           end)
           if not ok then drawFail("summary ball", err) end
         end
