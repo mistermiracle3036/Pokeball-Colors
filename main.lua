@@ -66,7 +66,7 @@
 -- through), and the GEN1/MODERN catch math (pure cosmetics).
 
 return function(mod)
-  local VERSION = "0.1.83"
+  local VERSION = "0.1.84"
   mod.exports.version = VERSION
 
   mod.options:define({
@@ -1624,8 +1624,7 @@ return function(mod)
   end
 
   -- ------------------------------------------------------------------
-  -- The shared BALLS row on the PC (0.1.78; the contract is
-  -- exchange/CONTRACTS.md "Shared BALLS row on the PC"):
+  -- The shared BALLS row on the PC (0.1.78; agreed with Pokeball Seals):
   -- one shared BALLS row on the PC that opens a small list
   -- COLORS / SEALS, so Bill's PC is back to 6 rows with Pokeball Seals on.
   --
@@ -1953,7 +1952,94 @@ return function(mod)
     for _, b in ipairs(G3_BALLS) do EDIT_ORDER[#EDIT_ORDER + 1] = b end
     table.sort(EDIT_ORDER, function(a, b) return a.item < b.item end)
 
+    -- TOO MANY BALLS' GEN 3 BALLS (0.1.84).  Too Many Balls draws their
+    -- throw frames and Bag pictures itself; this mod gives them what it
+    -- gives the twelve: colour where Gen 3 shows none (heal machine, party,
+    -- battle-start row, PokeNav Condition) and a place in the designer.
+    -- Shared with Too Many Balls: gen3ColorMap here, gen3BallArt there.
+    -- Shades are every colour of Too Many Balls' art, split into a body and
+    -- an accent family; `bodyRef` is the main colour of the Bag picture's
+    -- top, and is also the colour these balls show in the heal machine and
+    -- party screen.  Colours not listed (outline, white, greys, Dusk's black
+    -- lines, Heal's blue band, Moon's gold crescent) are left alone.  `item`
+    -- is Too Many Balls' fixed item number; the item NAME is the fallback
+    -- (Schemas.lua:1468-1469 files a mod item under QUICK_BALL etc.).
+    local G3_MOD_BALLS = {
+      { id = "QUICK_BALL", item = 1108,
+        body = { {99,140,181}, {123,156,222}, {148,181,222}, {181,206,230}, {222,233,244} },
+        bodyRef = {148,181,222},
+        accent = { {181,140,16}, {206,156,8}, {206,173,33}, {230,206,49}, {255,239,66},
+                   {255,255,8}, {255,255,144} }, accentRef = {255,255,8} },
+      { id = "DUSK_BALL", item = 1124,
+        body = { {0,99,0}, {49,148,16}, {99,197,33}, {156,255,58} }, bodyRef = {99,197,33},
+        accent = { {132,0,0}, {214,41,41}, {255,156,123} }, accentRef = {214,41,41} },
+      { id = "HEAL_BALL", item = 1140,
+        body = { {222,66,115}, {214,99,140}, {255,99,140}, {255,148,173}, {255,197,214},
+                 {255,230,240} }, bodyRef = {255,197,214},
+        accent = { {206,107,41}, {230,165,99}, {255,222,156}, {255,240,210} },
+        accentRef = {255,222,156} },
+      { id = "DREAM_BALL", item = 1156,
+        body = { {206,66,115}, {222,66,115}, {255,99,140}, {255,148,173}, {255,197,214},
+                 {255,230,240} }, bodyRef = {255,148,173},
+        accent = { {115,16,156}, {140,41,173}, {165,66,189} }, accentRef = {165,66,189} },
+      { id = "CHERISH_BALL", item = 1172,
+        body = { {99,0,0}, {132,0,0}, {173,0,0}, {214,41,41} }, bodyRef = {214,41,41},
+        accent = { {255,156,123} }, accentRef = {255,156,123} },
+      { id = "MOON_BALL", item = 1188,
+        body = { {90,140,222}, {99,140,181}, {123,156,222}, {148,181,222}, {181,206,230},
+                 {222,233,244} }, bodyRef = {123,156,222},
+        accent = { {49,49,41}, {90,90,82}, {132,132,123} }, accentRef = {132,132,123} },
+      { id = "FAST_BALL", item = 1204,
+        body = { {181,140,16}, {206,156,8}, {255,189,58}, {255,222,107}, {255,255,8},
+                 {255,255,144} }, bodyRef = {255,255,8},
+        accent = { {222,99,0}, {230,132,33}, {239,165,66}, {255,197,99} },
+        accentRef = {239,165,66} },
+    }
+    local MOD_BY_ID = {}
+    for _, b in ipairs(G3_MOD_BALLS) do
+      b.mod, b.col, b.center = true, b.id, b.bodyRef   -- col: a cache key only, no sheet column
+      MOD_BY_ID[b.id] = b
+    end
+
+    -- item number -> mod ball, built once the items exist (mods load first).
+    local modByItem
+    local function modBallForItem(item)
+      local n = tonumber(item)
+      if not n or n <= 12 then return nil end
+      if not modByItem then
+        modByItem = {}
+        local okI, ItemsData = pcall(require, "src.core.game3.items_data")
+        for _, b in ipairs(G3_MOD_BALLS) do
+          modByItem[b.item] = b
+          local ok, num = pcall(function()
+            return okI and ItemsData and ItemsData.toNumericId and ItemsData.toNumericId(b.id)
+          end)
+          if ok and tonumber(num) and tonumber(num) > 12 then
+            b.liveItem = tonumber(num)
+            modByItem[b.liveItem] = b
+          end
+        end
+      end
+      return modByItem[n]
+    end
+
+    -- The mod balls present in this game (Too Many Balls loaded), in order.
+    local function presentModBalls()
+      local out = {}
+      local okI, ItemsData = pcall(require, "src.core.game3.items_data")
+      modBallForItem(13)                        -- builds the map
+      for _, b in ipairs(G3_MOD_BALLS) do
+        local ok, info = pcall(function()
+          return okI and ItemsData and ItemsData.info and ItemsData.info(b.liveItem or b.item)
+        end)
+        if ok and info then out[#out + 1] = b end
+      end
+      return out
+    end
+
     local function ballForItem(item)
+      local m = modBallForItem(item)
+      if m then return m end
       local col = BallOpen.ballIdForItem(item)
       return G3_BALLS[(tonumber(col) or 0) + 1]
     end
@@ -2065,6 +2151,40 @@ return function(mod)
       return mod.options:get("enabled") and savedEntry(ball.id) or nil
     end
 
+    -- gen3ColorMap (shared with Too Many Balls).  Too Many Balls bakes its throw frames and Bag picture through
+    -- `fn`, re-baking only when `key` changes.  nil = nothing saved, or the
+    -- mod is off: draw the art as it is.  The Bag picture's outline is
+    -- (49,49,49) where the throw's is (66,66,66), so a saved outline maps both.
+    local ICON_OUTLINE_RGB = { 49, 49, 49 }
+    local colorMaps = {}                      -- id -> { from = entry, fn, key }
+    mod.exports.gen3ColorMap = function(ballId)
+      local ball = MOD_BY_ID[ballId]
+      local e = ball and savedFor(ball)
+      if not e then return nil end
+      local hit = colorMaps[ballId]
+      if hit and hit.from == e then return hit.fn, hit.key end
+      local map = remapFor(ball, e) or {}
+      local third = e.outline or e.line
+      if type(third) == "table" and not sameRgb(third, OUTLINE) then
+        map[rgbKey(ICON_OUTLINE_RGB[1], ICON_OUTLINE_RGB[2], ICON_OUTLINE_RGB[3])] = rgbCopy(third)
+      end
+      if next(map) == nil then
+        colorMaps[ballId] = { from = e }
+        return nil
+      end
+      local function rgbText(c)
+        return type(c) == "table" and string.format("%d.%d.%d", c[1], c[2], c[3]) or "-"
+      end
+      local key = string.format("%s/%s/%s", rgbText(e.body), rgbText(e.accent), rgbText(third))
+      local fn = function(r, g, b)
+        local c = map[rgbKey(r, g, b)]
+        if c then return c[1], c[2], c[3] end
+        return r, g, b
+      end
+      colorMaps[ballId] = { from = e, fn = fn, key = key }
+      return fn, key
+    end
+
     -- BATTLE: Ui.ballQuad reads Ui.ballSheet() on every draw (ui.lua:2735),
     -- so swapping the image it returns recolours the throw, the shakes, the
     -- send-out and the resting ball at once.  Same 192x48 size, so the
@@ -2172,7 +2292,7 @@ return function(mod)
     -- require, never package.loaded: a mod's `package` is the sandbox's
     -- stand-in (engine/src/mods/LegacyCompat.lua:835-892) and its `loaded` is
     -- always empty, so before 0.1.81 this found no party and every heal
-    -- machine slot drew as a Poke Ball (found by the 0.1.80 ChatGPT review).
+    -- machine slot drew as a Poke Ball (found in a 0.1.80 code review).
     local function liveParty()
       local okR, R = pcall(require, "src.core.game3.runtime")
       local s = okR and type(R) == "table" and R.getSession and R.getSession()
@@ -2210,9 +2330,9 @@ return function(mod)
       end
     end
 
-    -- FOUR MORE PLACES (0.1.80).  The developer, 2026-12-05, picked all four:
-    -- "Bag ball picture (Recommended), Party screen balls, Battle-start ball
-    -- row, PokéNav Condition balls".  Each recolours the game's OWN art by
+    -- FOUR MORE PLACES (0.1.80): the Bag ball picture, the party screen
+    -- balls, the battle-start ball row and the PokeNav Condition balls.
+    -- Each recolours the game's OWN art by
     -- colour, read from the engine's cache like the throw sheet above, and
     -- every wrap falls back to the engine's draw.  The bag picture follows the
     -- player's saved colours only; the other three are a plain Poke Ball whose
@@ -2674,13 +2794,50 @@ return function(mod)
 
     local function nameOf(ball)
       local ok, D = pcall(require, "src.core.game3.items_data")
-      local name = ok and D and D.displayName and D.displayName(ball.item)
+      local name = ok and D and D.displayName and D.displayName(ball.liveItem or ball.item)
       return type(name) == "string" and name ~= "" and name
         or (ball.id:gsub("_", " "))
     end
 
+    -- A Too Many Balls ball's preview: its own throw frames, unrecoloured,
+    -- from kanto_balls.exports.gen3BallArt (same contract), recoloured here.
+    -- nil when Too Many Balls has no art to give (an older build).
+    local function modPreview(ball, w)
+      local tmb = mod.find("kanto_balls")
+      local artFn = tmb and tmb.exports and tmb.exports.gen3BallArt
+      if type(artFn) ~= "function" then return nil end
+      local okA, art = pcall(artFn, ball.id)
+      local src = okA and type(art) == "table" and art.throw
+      if type(src) ~= "string" or #src < 16 * 48 * 4 then return nil end
+      local map = remapFor(ball, w) or {}
+      local third = w.outline or w.third
+      if type(third) == "table" and not sameRgb(third, OUTLINE) then
+        map[rgbKey(OUTLINE[1], OUTLINE[2], OUTLINE[3])] = rgbCopy(third)
+      end
+      local out, n = {}, 0
+      for o = 0, 16 * 48 - 1 do
+        local r, g, b, a = src:byte(o * 4 + 1, o * 4 + 4)
+        local c = a > 0 and map[rgbKey(r, g, b)]
+        if c then r, g, b = c[1], c[2], c[3] end
+        n = n + 1
+        out[n] = string.char(r, g, b, a)
+      end
+      local okI, data = pcall(love.image.newImageData, 16, 48, "rgba8", table.concat(out))
+      if not okI then
+        g3Fail("designer preview: %s", tostring(data))
+        return nil
+      end
+      local img = love.graphics.newImage(data)
+      img:setFilter("nearest", "nearest")
+      return img
+    end
+
     local function previewImage()
-      if ed.preview then return ed.preview end
+      if ed.preview ~= nil then return ed.preview or nil end
+      if ed.listBall.mod then
+        ed.preview = modPreview(ed.listBall, ed.w) or false
+        return ed.preview or nil
+      end
       readSheet()
       if not sheetW then return nil end
       local maps = { [ed.listBall.col] = remapFor(ed.listBall, ed.w) }
@@ -2724,6 +2881,7 @@ return function(mod)
           se("SE_SELECT")
           if ed.selected > #EDIT_ORDER then
             for _, b in ipairs(G3_BALLS) do clearSavedEntry(b.id) end
+            for _, b in ipairs(G3_MOD_BALLS) do clearSavedEntry(b.id) end
             ed.restoredAll = true
           else
             ed.ball = ed.listBall
@@ -2905,6 +3063,16 @@ return function(mod)
     end
 
     local function openEditor()
+      -- The twelve, then Too Many Balls' balls that exist in this game.
+      for i = #EDIT_ORDER, 1, -1 do EDIT_ORDER[i] = nil end
+      for _, b in ipairs(G3_BALLS) do EDIT_ORDER[#EDIT_ORDER + 1] = b end
+      table.sort(EDIT_ORDER, function(a, b) return a.item < b.item end)
+      local okM, present = pcall(presentModBalls)
+      if okM then
+        for _, b in ipairs(present) do EDIT_ORDER[#EDIT_ORDER + 1] = b end
+      else
+        g3Fail("designer list: %s", tostring(present))
+      end
       ed = { mode = "list", selected = 1, scroll = 0, row = 1,
              channel = 1, step = 8, presets = {}, presetIndex = 0 }
       selectBall(1)
@@ -4335,11 +4503,10 @@ return function(mod)
     -- drawBluePage is the page body (SummaryMenu.lua:1296-1297), never
     -- reached for an egg (drawPanel takes drawEggPage first).
     -- 0.1.83: the ball moved from beside OT/ (tile 4,12) to the top panel,
-    -- left of the page squares -- the developer's pick, Desk card
-    -- pokeball-summary-1656.  UI Theme lifts OT/ and puts ABILITY/ on row 11
-    -- whenever Modern Battles names an ability (UI-Theme/main.lua:771-795),
-    -- so the old spot covered the ability (playthrough note 6, REQUESTS
-    -- 1656).  The top panel is clear of every Live mod's stat text.
+    -- left of the page squares.  UI Theme lifts OT/ and puts ABILITY/ on
+    -- row 11 whenever Modern Battles names an ability (UI-Theme/main.lua:
+    -- 771-795), so the old spot covered the ability.  The top panel is clear
+    -- of the stat text of every mod tested with it.
     -- Ball pixels land at x 82-93, y 44-55 (the 16x16 art sits at +2,+4).
     local SUMMARY_BALL_X, SUMMARY_BALL_Y = 80, 40
     local okSum, Summary = pcall(require, "src.ui.gen2.SummaryMenu")
@@ -4353,7 +4520,7 @@ return function(mod)
         local mon = self.mon
         -- _mbView: Modern Battles' SELECT views (IVs/EVs, DVs/STAT EXP,
         -- Modern-Battles/lib/rules/stat_judge.lua:123-146) replace the page
-        -- body; the ball was stamped over their stat rows (order 62 handback).
+        -- body; the ball was stamped over their stat rows.
         if mod.options:get("enabled") and type(mon) == "table"
            and mon.isEgg ~= true and self._mbView == nil then
           local ok, err = pcall(function()

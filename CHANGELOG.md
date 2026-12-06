@@ -4,12 +4,13 @@ All notable changes to Pokeball Colors are documented here. Format
 follows [Keep a Changelog](https://keepachangelog.com); the top heading
 always matches the version in `manifest.json`.
 
-## 0.1.83
+## 0.1.84
 
 **Updating from v0.1.73?** Pokeball Colors now runs on the Gen 3 games:
 FireRed, LeafGreen, Ruby, Sapphire and Emerald, where your ball colours show
 in battle and at the Pokemon Center, and on FireRed, LeafGreen and Emerald
-also in the Bag and on the party screen.
+also in the Bag and on the party screen. With Too Many Balls, its newer
+balls join in there too.
 On Gold, Silver and Crystal the BALL COLORS editor looks like the game's own
 menus: no button hints, and its lists are spaced two lines apart like the
 Mart. Your ball colours now also show in three more places there (below).
@@ -17,6 +18,16 @@ The START menu entry sits just above QUIT, and on a Red, Blue or Yellow PC,
 B takes you back to the PC's list.
 
 New in this version:
+
+- **Too Many Balls on Gen 3:** when Too Many Balls adds its Quick, Dusk,
+  Heal, Dream, Cherish, Moon and Fast Balls to a Gen 3 game, they work like
+  the game's own balls here. The healing machine, the party screen, the
+  battle-start row and the PokeNav CONDITION list show each in its own
+  colour, and they are at the end of the COLORS list, where you can change
+  their colours like any other ball. Too Many Balls draws them in the
+  colours you pick. Without Too Many Balls nothing changes.
+
+Also new since v0.1.73, on Gold, Silver and Crystal:
 
 - **Summary on Gold, Silver and Crystal:** the ball a Pokemon was caught in
   now sits in the top half of the stats page, left of the page squares.
@@ -86,42 +97,46 @@ The Gen 3 changes in detail:
   OUTLINE colour, or step through the presets. The ball keeps its own
   shading, and ORIGINAL or RESTORE puts it back exactly as the game drew it.
 
+## 0.1.83
+
+Test build only; everything in it is described under 0.1.84.
+
 ## 0.1.82
 
-Test build only; everything in it is described under 0.1.83.
+Test build only; everything in it is described under 0.1.84.
 
 ## 0.1.81
 
 Never published (the build was refused for carrying a test file); its
-changes are described under 0.1.83.
+changes are described under 0.1.84.
 
 ## 0.1.80
 
-Test build only; everything in it is described under 0.1.83.
+Test build only; everything in it is described under 0.1.84.
 
 ## 0.1.79
 
-Test build only; everything in it is described under 0.1.83.
+Test build only; everything in it is described under 0.1.84.
 
 ## 0.1.78
 
-Test build only; everything in it is described under 0.1.83.
+Test build only; everything in it is described under 0.1.84.
 
 ## 0.1.77
 
-Test build only; everything in it is described under 0.1.83.
+Test build only; everything in it is described under 0.1.84.
 
 ## 0.1.76
 
-Test build only; everything in it is described under 0.1.83.
+Test build only; everything in it is described under 0.1.84.
 
 ## 0.1.75
 
-Test build only; everything in it is described under 0.1.83.
+Test build only; everything in it is described under 0.1.84.
 
 ## 0.1.74
 
-Test build only; everything in it is described under 0.1.83.
+Test build only; everything in it is described under 0.1.84.
 
 ## 0.1.73
 
