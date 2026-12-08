@@ -9,7 +9,9 @@ Covers all vanilla and mod balls.
 Open the PC and choose **BALL COLORS** — or move it to the START menu from the
 mod's options (on Gold, Silver and Crystal the START entry is called
 **COLORS**). On the Gen 3 games it is always **COLORS** on the START menu.
-Every ball in your game is listed, including balls other mods have added.
+On Red, Blue, Yellow, Gold, Silver and Crystal every ball in your game is
+listed, including balls other mods have added. On the Gen 3 games the list is
+the game's own twelve balls plus Too Many Balls' seven.
 
 | | |
 | --- | --- |
@@ -125,7 +127,9 @@ hard dependencies.
   Heal, Dream, Cherish, Moon and Fast Balls are in COLORS too.
 - **Snag Quest** (0.11.x+) — owns its Snag Ball's colour and registers it here.
 - **Dramatic Shape** — tested and working in voxel mode.
-- Any other ball mod — its balls appear in the editor on their own.
+- Any other ball mod — on Gen 1 and Gen 2 its balls appear in the editor on
+  their own. On the Gen 3 games only the twelve native balls and Too Many
+  Balls' seven are listed.
 
 ## For mod authors
 
