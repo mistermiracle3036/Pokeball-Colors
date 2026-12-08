@@ -4,6 +4,31 @@ All notable changes to Pokeball Colors are documented here. Format
 follows [Keep a Changelog](https://keepachangelog.com); the top heading
 always matches the version in `manifest.json`.
 
+## 0.1.86
+
+**Updating from v0.1.73?** Pokeball Colors now runs on the Gen 3 games
+(FireRed, LeafGreen, Ruby, Sapphire and Emerald), with COLORS on the START
+menu; on Gold, Silver and Crystal your colours also show in the battle-start
+ball row, on the summary and in the Pack. See 0.1.85 below for the whole
+list. New in this version, all fixes:
+
+- **Bug-Catching Contest:** a Pokemon you keep from the contest now shows
+  the PARK BALL, in your party or in a box.
+- **KECLEON BALL and other species-coloured balls (Gold, Silver, Crystal):**
+  a Pokemon you caught while the ball was customised keeps its own colour
+  after you RESTORE the ball.
+- **Soft reset:** after you reset and CONTINUE, a colour edit you never
+  saved no longer comes back.
+- **Pack on Gold and Silver:** the item menu over a ball now draws cleanly
+  on top of the ball picture, and if a ball's picture cannot load, the bag
+  picture stays as it was instead of going blank.
+- **Gen 3 COLORS:** changing a ball's OUTLINE updates the big preview at
+  once.
+- **Gen 3 healing machine:** an Egg in your party keeps the plain ball
+  colour instead of taking your POKE BALL colour.
+- **Red, Blue and Yellow:** the BALLS list in Bill's PC no longer beeps, like the
+  rest of the PC.
+
 ## 0.1.85
 
 **Updating from v0.1.73?** Pokeball Colors now runs on the Gen 3 games:

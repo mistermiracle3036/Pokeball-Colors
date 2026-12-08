@@ -66,7 +66,7 @@
 -- through), and the GEN1/MODERN catch math (pure cosmetics).
 
 return function(mod)
-  local VERSION = "0.1.85"
+  local VERSION = "0.1.86"
   mod.exports.version = VERSION
 
   mod.options:define({
@@ -1692,7 +1692,7 @@ return function(mod)
         items[i] = { label = labels[i], onSelect = function() t.open(game) end }
       end
       game.stack:push(Menu.new(game, items,
-        { tx = BALLS_LIST_LEFT, ty = BALLS_LIST_TOP }))
+        { tx = BALLS_LIST_LEFT, ty = BALLS_LIST_TOP, noSound = true }))
     end
   end
 
@@ -2082,7 +2082,7 @@ return function(mod)
       end
       paint(ball.body, ball.bodyRef, entry.body)
       paint(ball.accent, ball.accentRef, entry.accent)
-      local third = entry.outline or entry.line
+      local third = entry.outline or entry.line or entry.third
       if type(third) == "table" and not sameRgb(third, OUTLINE) then
         map[rgbKey(OUTLINE[1], OUTLINE[2], OUTLINE[3])] = rgbCopy(third)
         any = true
@@ -2245,14 +2245,15 @@ return function(mod)
     end
 
     local healImgs = {}                       -- col -> { color, [key] = Image }
-    local function healImage(ball, fx)
+    local function healImage(ball, fx, plain)
       local idx, pal = Heal._ballIdx, Heal._ballPal
       if not (idx and pal and pal[6]) then return nil end
-      local color = centerColor(ball, pal[6])
-      local slot = healImgs[ball.col]
+      local color = plain and pal[6] or centerColor(ball, pal[6])
+      local slotKey = plain and "egg" or ball.col
+      local slot = healImgs[slotKey]
       if not (slot and sameRgb(slot.color, color)) then
         slot = { color = color }
-        healImgs[ball.col] = slot
+        healImgs[slotKey] = slot
       end
       local glowing = fx.state == STATE_FLASH_A or fx.state == STATE_FLASH_B
       local rolling = fx.state == STATE_FLASH_A
@@ -2303,6 +2304,7 @@ return function(mod)
       return s and type(s.party) == "table" and s.party or nil
     end
 
+    local okPkHeal, PokemonHeal = pcall(require, "src.core.game3.pokemon")
     Heal._pbcOriginals = Heal._pbcOriginals or { drawBalls = Heal.drawBalls }
     local vanillaDrawBalls = Heal._pbcOriginals.drawBalls
     Heal.drawBalls = function(camX, camY, ...)
@@ -2324,8 +2326,10 @@ return function(mod)
       love.graphics.setColor(1, 1, 1, 1)
       for i, b in ipairs(balls) do
         local mon = party[i]
-        local ball = ballForItem(mon and (mon.pokeball or mon.ball) or 4)
-        local img = ball and healImage(ball, fx)
+        local isEgg = type(mon) == "table" and okPkHeal and PokemonHeal
+          and PokemonHeal.isEgg and PokemonHeal.isEgg(mon)
+        local ball = ballForItem((not isEgg and mon and (mon.pokeball or mon.ball)) or 4)
+        local img = ball and healImage(ball, fx, isEgg)
         if img then love.graphics.draw(img, b.x, b.y) end
       end
     end
@@ -3946,7 +3950,7 @@ return function(mod)
     -- Same rule on Gold: a saved override resolves live through the wrapped
     -- ballPalette, so pinning it only makes a later edit invisible.
     if p.mon.caughtBallPalette == nil and p.mon.caughtBallPaletteRow == nil
-       and goldPinFor and not savedEntry(p.ball) then
+       and goldPinFor then
       local name, row = goldPinFor(p.ball, p.mon, p.battle)
       -- a SYMBOLIC name (PAL_BATTLE_OB_ENEMY) means "whatever is in front of
       -- you", which is meaningless once the battle is over -- pin the
@@ -3967,6 +3971,12 @@ return function(mod)
     artFailed = false
     seedFailed = {}
   end)
+
+  for _, ev in ipairs({ "save.loaded", "save.created" }) do
+    mod.events:on(ev, function()
+      invalidateOverrides()
+    end)
+  end
 
   -- ------------------------------------------------------------------
   -- The draw seam.  fxHeal is a LOCAL closure inside
@@ -4235,8 +4245,9 @@ return function(mod)
     local vanillaGoldBallPalette = BS2._pbcEditorOriginals.ballPalette
     -- goldSeed reads ORIGINAL through this, never through the live member
     goldBallPaletteBase = vanillaGoldBallPalette
+    local bypassCustom = false
     BS2.ballPalette = function(self, ballId)
-      return customGoldPalette(ballId)
+      return (not bypassCustom and customGoldPalette(ballId))
         or vanillaGoldBallPalette(self, ballId)
     end
 
@@ -4252,7 +4263,10 @@ return function(mod)
     -- the mon being caught, which is why this reads so naturally: a
     -- KECLEON BALL that caught a PIKACHU is Pikachu-coloured forever.
     goldPinFor = function(ballId, mon, battle)
+      local hadOverride = savedEntry(ballId) ~= nil
+      bypassCustom = true
       local name = nameFor(ballId, battle)
+      bypassCustom = false
       if not name then return nil, nil end
       -- NEVER pin a row this mod owns.  0.1.38 snapshotted it, reasoning that
       -- a custom row is mutable while the player edits it -- but that predates
@@ -4269,12 +4283,16 @@ return function(mod)
       if name:sub(1, #CUSTOM_GOLD_PREFIX) == CUSTOM_GOLD_PREFIX then
         return nil, nil
       end
-      if rowForName(name) then return name, nil end          -- plain: pin the name
+      if rowForName(name) then
+        if hadOverride then return nil, nil end
+        return name, nil
+      end
       if okPal and Palettes and Palettes.monColors and mon and mon.species then
         local row = Palettes.monColors(game.data and game.data.gen2Palettes,
                                        mon.species, mon.shiny)
         if type(row) == "table" and #row > 0 then return nil, row end
       end
+      if hadOverride then return nil, nil end
       return name, nil
     end
 
@@ -4558,6 +4576,10 @@ return function(mod)
           local entry = self.rows and self.rows[self.index]
           local itemId = entry and entry.id
           if not itemId then return end
+          local ballEntry = editableEntry(itemId)
+          local art = ballEntry and previewBallArt
+            and previewBallArt(game, ballEntry, true, true)
+          if not art then return end
           local pg = self.gfx
           local meta = pg and pg.gfx
           local menuImage = pg and pg.image and pg:image("menu")
@@ -4579,7 +4601,12 @@ return function(mod)
           end
           -- The art's ball is x 2..13, y 4..15 of its 16x16 frame; at 2x that
           -- is 24x24, centred in the 40x24 picture at (8, 24).
-          drawBallArt(editableEntry(itemId), 8 - 4, 24 - 8, 2)
+          drawBallArt(ballEntry, 8 - 4, 24 - 8, 2)
+          -- Gold/Silver put the item submenu at column 0 over the bag
+          -- picture (PackMenu.lua:1159-1178); vanilla already drew its
+          -- overlays, so draw them again on top of the ball. drawOverlays
+          -- guards submenu/quantity/yes-no itself (PackMenu.lua:1195).
+          if self.drawOverlays then self:drawOverlays() end
         end)
         if not ok then drawFail("pack ball", err) end
         return res
@@ -4587,6 +4614,25 @@ return function(mod)
     else
       Runtime.reportError("pokeball_colors",
         "pack ball: PackMenu seam missing")
+    end
+
+    -- Bug-Catching Contest catches branch to contestCatch before
+    -- pokemon.caught (BattleState.lua:3738) and collectCaughtMon hands the
+    -- kept mon to party or box (BugContest.lua:737). Stamp PARK_BALL before
+    -- collectCaughtMon so boxed catches keep it too.
+    local okBug, BugContest = pcall(require, "src.core.gen2.BugContest")
+    if okBug and type(BugContest) == "table"
+       and type(BugContest.collectCaughtMon) == "function" then
+      BugContest._pbcOriginals = BugContest._pbcOriginals
+        or { collectCaughtMon = BugContest.collectCaughtMon }
+      local vanillaCollect = BugContest._pbcOriginals.collectCaughtMon
+      BugContest.collectCaughtMon = function(save, ...)
+        local mon = BugContest.caughtMon and BugContest.caughtMon(save)
+        if type(mon) == "table" and mon.caughtBall == nil then
+          mon.caughtBall = "PARK_BALL"
+        end
+        return vanillaCollect(save, ...)
+      end
     end
 
     mod.log:info("pokeball_colors: Gold colouring installed")
