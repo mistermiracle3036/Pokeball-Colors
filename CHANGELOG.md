@@ -4,6 +4,18 @@ All notable changes to Pokeball Colors are documented here. Format
 follows [Keep a Changelog](https://keepachangelog.com); the top heading
 always matches the version in `manifest.json`.
 
+## 0.1.88
+
+**Updating from v0.1.73?** Pokeball Colors now runs on the Gen 3 games
+(FireRed, LeafGreen, Ruby, Sapphire and Emerald), with COLORS on the START
+menu; on Gold, Silver and Crystal your colours also show in the battle-start
+ball row, on the summary and in the Pack. 0.1.86 below fixed the contest's
+Park Ball, Kecleon Ball colours after RESTORE, the Pack menu, Gen 3 outlines
+and Eggs, and the BALLS list sound. See 0.1.85 for the whole Gen 3 list.
+
+New in this version: nothing changes in play. The download is smaller: the
+README's screenshots no longer ride inside the mod zip.
+
 ## 0.1.87
 
 **Updating from v0.1.73?** Pokeball Colors now runs on the Gen 3 games

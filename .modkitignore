@@ -1,2 +1,21 @@
 # Files modkit pack must not put in the release zip (exact paths; directories are not matched).
 tests/no_package_loaded.lua
+# docs/ holds README screenshots and a modding note; no .lua loads them
+# (REQUESTS 1394: (d) they should not ship).
+docs/MODDING.md
+docs/editor-list.png
+docs/editor-poke-ball.png
+docs/editor-rgb.png
+docs/editor-rocket-preset.png
+docs/editor-style-band.png
+docs/editor-style-outline.png
+docs/gen2-editor-cherish-rose.png
+docs/gen2-editor-custom.png
+docs/gen2-editor-great-ball.png
+docs/gen2-editor-master-galaxy.png
+docs/gen2-editor-poke-ball.png
+docs/gen2-editor-rgb.png
+docs/gen2-editor-strange-original.png
+docs/gen2-list-mod-balls.png
+docs/gen2-pokemon-center.png
+docs/pc-menu.png
